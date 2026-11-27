@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+g++ -std=c++11 -Wall -Wextra -Werror tests/model_test.cpp -o /tmp/azibox-model-test
+/tmp/azibox-model-test
+g++ -std=c++11 -Wall -Wextra -Werror tests/snake_test.cpp -o /tmp/azibox-snake-test
+/tmp/azibox-snake-test
+g++ -std=c++11 -Wall -Wextra -Wno-misleading-indentation -fsanitize=undefined tests/arcade_test.cpp -o /tmp/azibox-arcade-test
+/tmp/azibox-arcade-test
+node tests/library.test.mjs
+node tests/protocol.test.mjs
+npm --prefix mobile run check
