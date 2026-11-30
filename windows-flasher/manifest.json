@@ -1,0 +1,29 @@
+{
+  "package_version": "1.0.0",
+  "firmware": {
+    "tft": {
+      "file": "firmware/azibox-tft-0.3.0.bin",
+      "label": "Бокс с экраном ST7735",
+      "version": "0.3.0",
+      "size": 374320,
+      "sha256": "8e9e058f07e2f786d718d5aae9f92c3a0822066579bc86fb264d8c0a9d990d7e"
+    },
+    "headless": {
+      "file": "firmware/azibox-headless-0.3.0.bin",
+      "label": "Плата без подключённого экрана",
+      "version": "0.3.0",
+      "size": 355552,
+      "sha256": "4d5d8ea088baa45f1320a8fd05e0246be8cfe3dba85b8a72c88950356af1d1d4"
+    }
+  },
+  "esptool": {
+    "file": "vendor/esptool.exe",
+    "version": "4.8.1",
+    "sha256": "069db0f1e4d8f929f36d0f60243499eb670626c03a686376728998aaaad2f664",
+    "source": "https://github.com/espressif/esptool/releases/tag/v4.8.1"
+  },
+  "python": {
+    "version": "3.12.10",
+    "source": "https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip"
+  }
+}

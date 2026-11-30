@@ -28,6 +28,16 @@ releases/*
 !releases/azibox-tft-0.3.0.bin
 !releases/SHA256SUMS-current.txt
 !releases/README.md
+!releases/AziBox-Windows-Flasher-1.0.0.zip
+
+# Generated portable Windows components; distributed together in the release ZIP.
+windows-flasher/runtime/
+windows-flasher/vendor/
+windows-flasher/firmware/
+windows-flasher/data/
+windows-flasher/CHECKSUMS.txt
+windows-flasher/guide-images/
+windows-flasher/Инструкция.html
 
 # Individual QR exports must stay local, including exports outside .local/.
 pairing*.json
