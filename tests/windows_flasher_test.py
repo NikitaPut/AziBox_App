@@ -83,7 +83,7 @@ class WorkflowTests(unittest.TestCase):
     def test_one_failed_port_does_not_stop_other_boards(self):
         self.runner.failed_port = 'COM4'
         self.runner.fail_phase = 'read_flash'
-        self.f.start(['COM3', 'COM4', 'COM5'], 'headless')
+        self.f.start(['COM3', 'COM4', 'COM5'], 'tft')
         rows = wait_done(self.f)['rows']
         self.assertEqual([r['state'] for r in rows], ['done', 'error', 'done'])
         self.assertNotIn(('COM4', 115200, 'write_flash'), self.runner.calls)

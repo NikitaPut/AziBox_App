@@ -72,7 +72,7 @@ def serve(flasher, port=0, open_browser=True, ready=None):
                     return self.respond(413, {'error': 'Слишком большой запрос'})
                 data = json.loads(self.rfile.read(size) or b'{}')
                 if self.path == '/api/start':
-                    return self.respond(200, flasher.start(data.get('ports'), data.get('firmware')))
+                    return self.respond(200, flasher.start(data.get('ports'), data.get('firmware', 'tft')))
                 if self.path == '/api/stop':
                     flasher.request_stop()
                     return self.respond(200, flasher.snapshot())

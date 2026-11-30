@@ -9,9 +9,8 @@ AziBox — небольшой творческий бокс с управлен�
 | Что нужно | Файл |
 |---|---|
 | Установить приложение на Android | [AziBox 0.3.1 — APK](https://github.com/NikitaPut/AziBox_App/raw/refs/heads/main/releases/AziBox-0.3.1-preview.apk) |
-| Прошить одну или несколько плат на Windows | [Комплект для Windows 10 и 11](https://github.com/NikitaPut/AziBox_App/raw/refs/heads/main/releases/AziBox-Windows-Flasher-1.0.1.zip) |
+| Прошить одну или несколько плат на Windows | [Комплект для Windows 10 и 11](https://github.com/NikitaPut/AziBox_App/raw/refs/heads/main/releases/AziBox-Windows-Flasher-1.0.2.zip) |
 | Отдельная прошивка для бокса с TFT | [Прошивка 0.3.0](https://github.com/NikitaPut/AziBox_App/raw/refs/heads/main/releases/azibox-tft-0.3.0.bin) |
-| Отдельная прошивка для платы без экрана | [Прошивка 0.3.0](https://github.com/NikitaPut/AziBox_App/raw/refs/heads/main/releases/azibox-headless-0.3.0.bin) |
 
 Если репозиторий закрытый, для скачивания нужно войти в аккаунт с доступом к нему. [Контрольные суммы файлов](releases/SHA256SUMS-current.txt).
 
@@ -21,7 +20,7 @@ AziBox — небольшой творческий бокс с управлен�
 
 Подключите от одной до пяти Wemos по USB, выберите вариант прошивки и отметьте COM-порты плат. После нажатия «Прошить выбранные» задания идут параллельно. У каждой платы свой статус и отдельная резервная копия. Полного стирания памяти нет.
 
-[Пошаговая инструкция со скриншотами](docs/Прошивка%20Windows.md). Та же инструкция есть внутри ZIP и открывается без интернета.
+[Пошаговая инструкция со скриншотами](windows-flasher/Прошивка%20Windows.md). Та же инструкция есть внутри ZIP и открывается без интернета.
 
 ## Что умеет бокс
 
@@ -63,7 +62,7 @@ python3 -m platformio run -d firmware -e d1_mini
 python3 -m platformio run -d firmware -e azibox_tft
 ```
 
-Чтобы записать результат по USB, добавьте `-t upload --upload-port /dev/ttyUSB0`. Полное стирание flash для обновления не требуется. [Подключение экрана и питания](docs/Подключение%20TFT%200.3.0.md).
+Чтобы записать результат по USB, добавьте `-t upload --upload-port /dev/ttyUSB0`. Полное стирание flash для обновления не требуется.
 
 Для Android нужны Node.js, JDK 17 и Android SDK/NDK по настройкам проекта:
 
@@ -79,5 +78,3 @@ AZIBOX_ANDROID_SDK=/путь/к/android-sdk bash tools/build_android.sh
 Чтобы заново собрать Windows-комплект, выполните `python3 tools/build_windows_flasher.py`. Скрипт загрузит закреплённые версии компонентов с сайтов Python и Espressif и проверит их суммы. Команда рассчитана на Python 3.11 и новее. После сборки можно запустить его проверки: `python3 tests/windows_flasher_test.py`.
 
 Общие проверки проекта: `bash tools/check.sh`. Нужны g++, Node.js и установленные зависимости mobile.
-
-[Изменения приложения](docs/UPDATE-0.3.1.md) · [Проверки прошивки](docs/UPDATE-0.3.0.md) · [Работа с GitHub](docs/GitHub.md).

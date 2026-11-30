@@ -1,5 +1,5 @@
 {
-  "package_version": "1.0.1",
+  "package_version": "1.0.2",
   "firmware": {
     "tft": {
       "file": "firmware/azibox-tft-0.3.0.bin",
@@ -7,13 +7,6 @@
       "version": "0.3.0",
       "size": 374320,
       "sha256": "8e9e058f07e2f786d718d5aae9f92c3a0822066579bc86fb264d8c0a9d990d7e"
-    },
-    "headless": {
-      "file": "firmware/azibox-headless-0.3.0.bin",
-      "label": "Плата без подключённого экрана",
-      "version": "0.3.0",
-      "size": 355552,
-      "sha256": "4d5d8ea088baa45f1320a8fd05e0246be8cfe3dba85b8a72c88950356af1d1d4"
     }
   },
   "esptool": {

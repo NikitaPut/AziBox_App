@@ -56,7 +56,7 @@ def manual_html(text):
         image = re.fullmatch(r'!\[([^\]]*)\]\(([^)]+)\)', line)
         if image:
             flush(); close_list()
-            src = image[2].replace('images/windows-flasher/', 'guide-images/')
+            src = image[2].replace('images/', 'guide-images/')
             out.append('<figure><img src="'+html.escape(src, quote=True)+'" alt="'+html.escape(image[1], quote=True)+'"></figure>')
             continue
         heading = re.match(r'^(#{1,3}) (.*)', line)
@@ -94,7 +94,9 @@ def main():
         archives[item['name']] = target
     (APP / 'runtime').mkdir(exist_ok=True)
     (APP / 'vendor').mkdir(exist_ok=True)
-    (APP / 'firmware').mkdir(exist_ok=True)
+    if (APP / 'firmware').exists():
+        shutil.rmtree(APP / 'firmware')
+    (APP / 'firmware').mkdir()
     with zipfile.ZipFile(archives['python-3.12.10-embed-amd64.zip']) as z:
         for info in z.infolist():
             path = PurePosixPath(info.filename)
@@ -118,9 +120,9 @@ def main():
     if images.exists():
         shutil.rmtree(images)
     images.mkdir()
-    for path in (ROOT / 'docs/images/windows-flasher').glob('*.png'):
+    for path in (APP / 'images').glob('*.png'):
         shutil.copy2(path, images / path.name)
-    (APP / 'Инструкция.html').write_text(manual_html((ROOT / 'docs/Прошивка Windows.md').read_text()), encoding='utf-8')
+    (APP / 'Инструкция.html').write_text(manual_html((APP / 'Прошивка Windows.md').read_text()), encoding='utf-8')
     files = []
     for path in APP.rglob('*'):
         rel = path.relative_to(APP)
@@ -131,7 +133,7 @@ def main():
     checksums = APP / 'CHECKSUMS.txt'
     checksums.write_text(''.join(sha(p)+'  '+p.relative_to(APP).as_posix()+'\n' for p in files), encoding='utf-8')
     files.append(checksums)
-    output = ROOT / 'releases/AziBox-Windows-Flasher-1.0.1.zip'
+    output = ROOT / 'releases/AziBox-Windows-Flasher-1.0.2.zip'
     with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for path in files:
             z.write(path, 'AziBox-Windows-Flasher/' + path.relative_to(APP).as_posix())

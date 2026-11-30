@@ -28,7 +28,7 @@ releases/*
 !releases/azibox-tft-0.3.0.bin
 !releases/SHA256SUMS-current.txt
 !releases/README.md
-!releases/AziBox-Windows-Flasher-1.0.1.zip
+!releases/AziBox-Windows-Flasher-1.0.2.zip
 
 # Generated portable Windows components; distributed together in the release ZIP.
 windows-flasher/runtime/
@@ -43,3 +43,6 @@ windows-flasher/Инструкция.html
 pairing*.json
 pairing*.png
 *.local.*
+
+# Project notes remain local.
+/docs/
