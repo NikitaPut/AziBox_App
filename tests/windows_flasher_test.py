@@ -217,7 +217,7 @@ class HTTPTests(unittest.TestCase):
 
     def test_refreshed_page_loads_shell_but_data_still_requires_token(self):
         with self.request('/', auth=False) as response:
-            self.assertIn('Прошивка плат'.encode(), response.read())
+            self.assertIn('Прошивка AziBox'.encode(), response.read())
         with self.assertRaises(urllib.error.HTTPError) as ctx:
             self.request('/api/status', auth=False)
         self.assertEqual(ctx.exception.code, 403)

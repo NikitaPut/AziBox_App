@@ -1,5 +1,5 @@
 {
-  "package_version": "1.0.0",
+  "package_version": "1.0.1",
   "firmware": {
     "tft": {
       "file": "firmware/azibox-tft-0.3.0.bin",

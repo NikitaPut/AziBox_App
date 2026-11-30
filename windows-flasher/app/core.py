@@ -47,7 +47,6 @@ class Flasher:
         self.scanner = scanner or enumerate_ports
         self.runner = runner or self._run
         self.pool = concurrent.futures.ThreadPoolExecutor(max_workers=5)
-        self.screenshots = False
         self.validate_files()
 
     def validate_files(self):
@@ -64,7 +63,7 @@ class Flasher:
     def snapshot(self):
         with self.lock:
             return json.loads(json.dumps({'busy': self.busy, 'rows': self.rows,
-                'run_id': self.run_id, 'stopping': self.stop.is_set(), 'example': self.screenshots}))
+                'run_id': self.run_id, 'stopping': self.stop.is_set()}))
 
     def update(self, row, **values):
         with self.lock:

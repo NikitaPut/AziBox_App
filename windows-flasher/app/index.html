@@ -1,10 +1,9 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AziBox — прошивка плат</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
 <body><main>
-<header><div><div class="brand">AZIBOX <span>МАСТЕРСКАЯ</span></div><h1>Прошивка плат</h1><p>Подключите до пяти Wemos по USB и выберите их в списке.</p></div><span class="badge">Windows 10 / 11 · 64 бита</span></header>
-<p id="example" class="example" hidden>Пример интерфейса · COM-порты учебные, реальные платы не прошиваются</p>
-<section class="setup"><div class="step"><span class="number">1</span><div><h2>Выберите вариант бокса</h2><label for="firmware">Прошивка</label><select id="firmware"></select><p class="hint">Для бокса с экраном ST7735 1,8″ выберите первый вариант.</p></div></div>
-<div class="step"><span class="number">2</span><div class="stretch"><div class="section-title"><h2>Отметьте подключённые платы</h2><button id="refresh" class="secondary">Обновить список</button></div><div id="ports" class="ports"></div><p id="empty" class="hint" hidden>Порты пока не найдены. Проверьте USB-кабель и драйвер платы, затем обновите список.</p><p class="hint">Отмечайте только Wemos. Если не уверены в номере порта, отключите плату и сравните список.</p></div></div></section>
+<header><h1>Прошивка AziBox</h1><p>Подключите до пяти Wemos по USB и выберите их в списке.</p></header>
+<section class="setup"><div class="step"><div><h2>Выберите вариант бокса</h2><label for="firmware">Прошивка</label><select id="firmware"></select><p class="hint">Для бокса с экраном ST7735 1,8″ выберите первый вариант.</p></div></div>
+<div class="step"><div class="stretch"><div class="section-title"><h2>Отметьте подключённые платы</h2><button id="refresh" class="secondary">Обновить список</button></div><div id="ports" class="ports"></div><p class="hint">Отмечайте только Wemos. Если не уверены в номере порта, отключите плату и сравните список.</p></div></div></section>
 <section class="action"><div><strong>Сначала резервная копия, затем запись и проверка</strong><p>Копии сохраняются отдельно для каждой платы. Полного стирания памяти нет.</p></div><button id="start" class="primary" disabled>Прошить выбранные</button></section>
 <p id="message" class="message" role="status" aria-live="polite">Выберите хотя бы одну плату.</p>
 <section id="resultsSection" hidden><div class="section-title"><h2>Ход прошивки</h2><button id="stop" class="secondary">Остановить до записи</button></div><div id="results"></div><p class="hint">Не отключайте платы, пока идёт работа. Шкала показывает этапы, а не точное число записанных байтов.</p></section>

@@ -9,7 +9,7 @@ AziBox — небольшой творческий бокс с управлен�
 | Что нужно | Файл |
 |---|---|
 | Установить приложение на Android | [AziBox 0.3.1 — APK](https://github.com/NikitaPut/AziBox_App/raw/refs/heads/main/releases/AziBox-0.3.1-preview.apk) |
-| Прошить одну или несколько плат на Windows | [Комплект для Windows 10 и 11](https://github.com/NikitaPut/AziBox_App/raw/refs/heads/main/releases/AziBox-Windows-Flasher-1.0.0.zip) |
+| Прошить одну или несколько плат на Windows | [Комплект для Windows 10 и 11](https://github.com/NikitaPut/AziBox_App/raw/refs/heads/main/releases/AziBox-Windows-Flasher-1.0.1.zip) |
 | Отдельная прошивка для бокса с TFT | [Прошивка 0.3.0](https://github.com/NikitaPut/AziBox_App/raw/refs/heads/main/releases/azibox-tft-0.3.0.bin) |
 | Отдельная прошивка для платы без экрана | [Прошивка 0.3.0](https://github.com/NikitaPut/AziBox_App/raw/refs/heads/main/releases/azibox-headless-0.3.0.bin) |
 
@@ -41,7 +41,7 @@ Android-приложение устанавливается из APK. Если A
 
 На Wemos проверены шесть игр, команды управления, сохранение и восстановление партии, а также пауза при потере связи. Обе прошивки собираются. У Android 0.3.1 проверены сборка, подпись и возможность обновления поверх предыдущего APK с тем же сертификатом. Новую версию интерфейса ещё нужно проверить на настоящем телефоне.
 
-Для Windows-инструмента проверены пять параллельных заданий на имитаторе, ошибки отдельных плат и порядок «копия → запись → проверка». Интерфейс проверен в браузере; Windows Python и esptool запускаются под Wine. Прошивка пяти реальных плат на Windows 10/11 с USB-хабом пока не проверена.
+Для Windows-инструмента проверены пять параллельных заданий на имитаторе, ошибки отдельных плат и порядок «копия → запись → проверка». Комплект запущен в Windows 11 в VirtualBox; оттуда взяты скриншоты инструкции. Windows Python и esptool также проверены под Wine. Прошивка пяти реальных плат на Windows 10/11 с USB-хабом пока не проверена.
 
 Физическая проверка TFT, кнопки, звука и аккумуляторного питания ещё предстоит. Подписанного iOS-приложения здесь пока нет.
 

@@ -70,7 +70,7 @@ def manual_html(text):
             out.append('<li>'+inline(item[2])+'</li>'); continue
         close_list(); paragraph.append(line)
     flush(); close_list()
-    css = 'body{font:16px/1.65 "Segoe UI",Arial,sans-serif;color:#253b35;max-width:940px;margin:35px auto;padding:0 28px}h1{font-size:32px;line-height:1.2}h2{font-size:23px;margin-top:36px}a{color:#176a50}code{font-size:.92em;background:#eef3f0;padding:2px 5px;border-radius:4px}li{margin:7px 0}figure{margin:24px 0}img{width:100%;height:auto;border:1px solid #d7e1db;border-radius:8px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:10px;border:1px solid #d6dfd9;text-align:left}th{background:#eaf1ed}@media print{body{font-size:11px;padding:0}h2{break-after:avoid}img{max-height:240mm;object-fit:contain}a{color:inherit}}'
+    css = 'body{font:16px/1.65 "Segoe UI",Arial,sans-serif;color:#222;max-width:940px;margin:35px auto;padding:0 28px}h1{font-size:32px;line-height:1.2}h2{font-size:23px;margin-top:36px}a{color:#222}code{font-size:.92em;background:#f3f3f3;padding:2px 5px;border-radius:4px}li{margin:7px 0}figure{margin:24px 0}img{width:100%;height:auto;border:1px solid #ccc;border-radius:8px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:10px;border:1px solid #ccc;text-align:left}th{background:#eee}@media print{body{font-size:11px;padding:0}h2{break-after:avoid}img{max-height:240mm;object-fit:contain}a{color:inherit}}'
     return '<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Прошивка AziBox на Windows</title><style>'+css+'</style><body>'+''.join(out)+'</body></html>'
 
 def main():
@@ -115,7 +115,9 @@ def main():
     if sha(APP / manifest['esptool']['file']) != manifest['esptool']['sha256']:
         raise ValueError('esptool differs from manifest')
     images = APP / 'guide-images'
-    images.mkdir(exist_ok=True)
+    if images.exists():
+        shutil.rmtree(images)
+    images.mkdir()
     for path in (ROOT / 'docs/images/windows-flasher').glob('*.png'):
         shutil.copy2(path, images / path.name)
     (APP / 'Инструкция.html').write_text(manual_html((ROOT / 'docs/Прошивка Windows.md').read_text()), encoding='utf-8')
@@ -129,7 +131,7 @@ def main():
     checksums = APP / 'CHECKSUMS.txt'
     checksums.write_text(''.join(sha(p)+'  '+p.relative_to(APP).as_posix()+'\n' for p in files), encoding='utf-8')
     files.append(checksums)
-    output = ROOT / 'releases/AziBox-Windows-Flasher-1.0.0.zip'
+    output = ROOT / 'releases/AziBox-Windows-Flasher-1.0.1.zip'
     with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for path in files:
             z.write(path, 'AziBox-Windows-Flasher/' + path.relative_to(APP).as_posix())
