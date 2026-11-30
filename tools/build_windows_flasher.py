@@ -133,7 +133,7 @@ def main():
     checksums = APP / 'CHECKSUMS.txt'
     checksums.write_text(''.join(sha(p)+'  '+p.relative_to(APP).as_posix()+'\n' for p in files), encoding='utf-8')
     files.append(checksums)
-    output = ROOT / 'releases/AziBox-Windows-Flasher-1.1.0.zip'
+    output = ROOT / 'releases/AziBox-Windows-Flasher-1.1.1.zip'
     with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for path in files:
             z.write(path, 'AziBox-Windows-Flasher/' + path.relative_to(APP).as_posix())

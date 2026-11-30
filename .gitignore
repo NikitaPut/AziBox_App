@@ -24,10 +24,10 @@ outputs/
 # Publish only the current Android installer and firmware binaries.
 releases/*
 !releases/AziBox-0.4.0-preview.apk
-!releases/azibox-tft-0.4.0.bin
+!releases/azibox-tft-0.4.1.bin
 !releases/SHA256SUMS-current.txt
 !releases/README.md
-!releases/AziBox-Windows-Flasher-1.1.0.zip
+!releases/AziBox-Windows-Flasher-1.1.1.zip
 
 # Generated portable Windows components; distributed together in the release ZIP.
 windows-flasher/runtime/

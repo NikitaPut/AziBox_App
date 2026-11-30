@@ -43,7 +43,17 @@ void gameState(){
  for(unsigned i=0;i<625;i++)body+="0123456789abcdef"[gamePixels[i]];body+="\"}";server.send(200,"application/json",body);
 }
 void showDisplay(){
- if(showQR){auto mode=connectionFlow.mode(millis());if(dirty||lastQR!=int(mode)){if(mode==azi::Connection::App)screen.qr("azibox://"+id+"/"+secret,"Приложение","Сканируй в нём");else if(mode==azi::Connection::Wifi)screen.qr("WIFI:T:WPA;S:"+ssid+";P:"+secret+";;","Подключи Wi-Fi","Камера телефона");else screen.qr("http://192.168.4.1/#"+secret,"Управление","Камера телефона");lastQR=int(mode);dirty=false;}return;}
+ if(showQR){
+  auto mode=connectionFlow.mode(millis());
+  if(dirty||lastQR!=int(mode)){
+   if(mode==azi::Connection::Wifi)screen.qr("WIFI:T:WPA;S:"+ssid+";P:"+secret+";;","1. Подключи WiFi","Прилож. / камера");
+   else if(mode==azi::Connection::Connected)screen.connectionStatus();
+   else screen.qr("http://192.168.4.1/#"+secret,"2. Ещё один шаг","Сканируй камерой");
+   if(lastQR!=int(mode)&&mode!=azi::Connection::Wifi)tone(D8,mode==azi::Connection::Browser?1600:1000,80);
+   lastQR=int(mode);dirty=false;
+  }
+  return;
+ }
  if(arcade.active){if(millis()-lastRender>=80){lastRender=millis();arcade.render(gamePixels);screen.game(gamePixels,gameLabel(),arcade.score,arcade.paused,arcade.over);}return;}
  if(viewMode==1){if(dirty||millis()-lastScroll>50){lastScroll=millis();screen.message(text,scrollOffset++);unsigned glyphs=0;for(unsigned i=0;i<text.length();i++)if((uint8_t(text[i])&0xc0)!=0x80)glyphs++;if(scrollOffset>int(glyphs*8+128))scrollOffset=0;dirty=false;}return;}
  if(viewMode==2){if(dirty){screen.light(lightR,lightG,lightB);dirty=false;}return;}
@@ -59,7 +69,7 @@ void setup(){
  f=LittleFS.open("/text","r");if(f){text=f.readString();f.close();}
  f=LittleFS.open("/playback","r");if(f){String a=f.readStringUntil(',');String b=f.readString();unsigned n,ms;if(azi::number(a.c_str(),1,8,n)&&azi::number(b.c_str(),100,2000,ms)){bool valid=true;for(unsigned i=0;i<n;i++)if(!loaded[i])valid=false;if(valid){count=n;intervalMs=ms;playing=true;}}f.close();}
  WiFi.persistent(false);WiFi.mode(WIFI_AP);if(!WiFi.softAP(ssid.c_str(),secret.c_str(),1,false,2))return;
- screen.begin();Serial.println("\nAziBox 0.4.0");printPairing();server.collectHeaders("X-AziBox-Key","X-AziBox-Client","Cookie","Origin");
+ screen.begin();Serial.println("\nAziBox 0.4.1");printPairing();server.collectHeaders("X-AziBox-Key","X-AziBox-Client","Cookie","Origin");
  for(unsigned i=0;i<sizeof(webAssets)/sizeof(webAssets[0]);i++){const WebAsset* asset=&webAssets[i];server.on(asset->path,HTTP_GET,[asset]{serveWeb(*asset);});}
  server.on("/v1/browser",HTTP_POST,[]{if(!authorized())return;webHeaders();server.sendHeader("Set-Cookie","azibox="+secret+"; Path=/; HttpOnly; SameSite=Strict; Max-Age=31536000");ok();});
  server.on("/v1/state",HTTP_GET,[]{if(!authorized())return;claimController();
@@ -68,7 +78,7 @@ void setup(){
 #else
  const char* display="headless";
 #endif
- String body="{\"api\":1,\"id\":\""+id+"\",\"firmware\":\"0.4.0\",\"display\":\""+display+"\",\"frameSide\":25,\"games\":[\"snake\",\"tetris\",\"arkanoid\",\"air\",\"tanks\",\"runner\"],\"led\":"+(led?"true":"false")+",\"playing\":"+(playing?"true":"false")+",\"current\":"+current+",\"count\":"+count+",\"interval\":"+intervalMs+",\"heap\":"+ESP.getFreeHeap()+"}";server.send(200,"application/json",body);});
+ String body="{\"api\":1,\"id\":\""+id+"\",\"firmware\":\"0.4.1\",\"display\":\""+display+"\",\"frameSide\":25,\"games\":[\"snake\",\"tetris\",\"arkanoid\",\"air\",\"tanks\",\"runner\"],\"led\":"+(led?"true":"false")+",\"playing\":"+(playing?"true":"false")+",\"current\":"+current+",\"count\":"+count+",\"interval\":"+intervalMs+",\"heap\":"+ESP.getFreeHeap()+"}";server.send(200,"application/json",body);});
  server.on("/v1/qr",HTTP_POST,[]{if(!authorized())return;openConnection();ok();});
  server.on("/v1/led",HTTP_POST,[]{if(!authorized())return;unsigned v;if(!argNumber("on",0,1,v))return;led=v;digitalWrite(LED_BUILTIN,led?LOW:HIGH);ok();});
  server.on("/v1/light",HTTP_POST,[]{if(!authorized())return;unsigned r,g,b;if(!argNumber("r",0,255,r)||!argNumber("g",0,255,g)||!argNumber("b",0,255,b))return;lightR=r;lightG=g;lightB=b;arcade.stop();playing=false;reveal(2);ok();});

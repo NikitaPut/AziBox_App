@@ -9,8 +9,8 @@ AziBox — небольшой творческий бокс с управлен�
 | Что нужно | Файл |
 |---|---|
 | Установить приложение на Android | [AziBox 0.4.0 — APK](https://github.com/NikitaPut/AziBox_App/raw/refs/heads/main/releases/AziBox-0.4.0-preview.apk) |
-| Прошить одну или несколько плат на Windows | [Комплект для Windows 10 и 11](https://github.com/NikitaPut/AziBox_App/raw/refs/heads/main/releases/AziBox-Windows-Flasher-1.1.0.zip) |
-| Отдельная прошивка для бокса с TFT | [Прошивка 0.4.0](https://github.com/NikitaPut/AziBox_App/raw/refs/heads/main/releases/azibox-tft-0.4.0.bin) |
+| Прошить одну или несколько плат на Windows | [Комплект для Windows 10 и 11](https://github.com/NikitaPut/AziBox_App/raw/refs/heads/main/releases/AziBox-Windows-Flasher-1.1.1.zip) |
+| Отдельная прошивка для бокса с TFT | [Прошивка 0.4.1](https://github.com/NikitaPut/AziBox_App/raw/refs/heads/main/releases/azibox-tft-0.4.1.bin) |
 
 Если репозиторий закрытый, для скачивания нужно войти в аккаунт с доступом к нему. [Контрольные суммы файлов](releases/SHA256SUMS-current.txt).
 
