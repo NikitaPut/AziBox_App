@@ -1,3 +1,3 @@
-0de61a7847c554f4306a3a2ce64a5fcf583f93779bda7dcdfbedb492b47c45df  AziBox-0.3.1-preview.apk
-8e9e058f07e2f786d718d5aae9f92c3a0822066579bc86fb264d8c0a9d990d7e  azibox-tft-0.3.0.bin
-3cb357702edcec54f2ead72f9e7684f43d6ce34de24cf3246183c485b725cebc  AziBox-Windows-Flasher-1.0.2.zip
+79bb01cb3f4e45b53971664c7b6580bf8747c8f36fb2139afe5ddd3bc087ab4f  AziBox-0.4.0-preview.apk
+4d41152461c3a9bfe6382949e8ea659c1bbf02ad446c5e4b9821057ba27dc7f4  azibox-tft-0.4.0.bin
+aa2ed33bf82334c2ad25021195aa3abf1243327f3df94c7dd88c04523c7d93ff  AziBox-Windows-Flasher-1.1.0.zip

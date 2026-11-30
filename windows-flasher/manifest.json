@@ -1,12 +1,12 @@
 {
-  "package_version": "1.0.2",
+  "package_version": "1.1.0",
   "firmware": {
     "tft": {
-      "file": "firmware/azibox-tft-0.3.0.bin",
+      "file": "firmware/azibox-tft-0.4.0.bin",
       "label": "Бокс с экраном ST7735",
-      "version": "0.3.0",
-      "size": 374320,
-      "sha256": "8e9e058f07e2f786d718d5aae9f92c3a0822066579bc86fb264d8c0a9d990d7e"
+      "version": "0.4.0",
+      "size": 391632,
+      "sha256": "4d41152461c3a9bfe6382949e8ea659c1bbf02ad446c5e4b9821057ba27dc7f4"
     }
   },
   "esptool": {

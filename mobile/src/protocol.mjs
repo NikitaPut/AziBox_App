@@ -1,6 +1,8 @@
 export const SIDE = 25;
 export const MAX_FRAMES = 8;
 export function parsePairing(raw) {
+ const wifi=typeof raw==='string'?raw.trim().match(/^WIFI:T:WPA;S:AziBox-([a-f0-9]{1,8});P:([a-f0-9]{24});;$/):null;
+ if(wifi)return parsePairing(`azibox://${wifi[1]}/${wifi[2]}`);
  const compact=typeof raw==='string'?raw.trim().match(/^azibox:\/\/([a-f0-9]{1,8})\/([a-f0-9]{24})$/):null;
  if(compact)return parsePairing(JSON.stringify({v:1,id:compact[1],ssid:`AziBox-${compact[1]}`,host:'192.168.4.1',key:compact[2],password:compact[2]}));
  let p;
@@ -35,12 +37,12 @@ export function setRequestTransport(transport){requestTransport=transport;}
 export async function request(pair, path, body, fetcher=requestTransport) {
  const abort=new AbortController();const timer=setTimeout(()=>abort.abort(),12000);
  try {
- const response=await fetcher(`http://${pair.host}/v1/${path}`,{
+ const response=await fetcher(`http://${pair.host}/v1/${path==='state'?'state?client=app':path}`,{
  method:body===undefined?'GET':'POST', headers:{'X-AziBox-Key':pair.key,'Content-Type':'text/plain; charset=utf-8'},
  body,signal:abort.signal});
  if(!response.ok)throw new Error(response.status===401?'Подключение устарело. Отсканируйте QR повторно.':'Бокс не смог выполнить команду. Попробуйте ещё раз.');
  const result=await response.json();
- if(path==='state' && (result.api!==1 || result.id!==pair.id || typeof result.led!=='boolean'))throw new Error('Подключён другой бокс или несовместимая прошивка');
+ if((path==='state'||path.startsWith('state?')) && (result.api!==1 || result.id!==pair.id || typeof result.led!=='boolean'))throw new Error('Подключён другой бокс или несовместимая прошивка');
  return result;
  }catch(e){if(e.name==='AbortError')throw new Error('Бокс не отвечает. Подойдите ближе и повторите подключение.');if(e instanceof TypeError)throw new Error('Нет связи с боксом по Wi-Fi. Повторите подключение; подтвердите сеть без интернета.');throw e;}
  finally{clearTimeout(timer);}
@@ -50,7 +52,7 @@ export async function request(pair, path, body, fetcher=requestTransport) {
 export async function waitForBox(pair, attempts=3, fetcher=requestTransport, pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))) {
  let failure;
  for(let attempt=0;attempt<attempts;attempt++) {
-  try { return await request(pair,'state',undefined,fetcher); }
+  try { return await request(pair,'state?client=app&claim=1',undefined,fetcher); }
   catch(error) {
    failure=error;
    if(error.code==='box_vpn_active'||error.message.includes('устарело')||error.message.includes('другой'))throw error;

@@ -60,7 +60,7 @@ test('color wheel converts RGB primaries, grayscale and mixed colors with byte p
 
 test('API and connection readiness use installed transport for every command',async()=>{
  const {setRequestTransport}=await import('../mobile/src/protocol.mjs');const calls=[];
- setRequestTransport(async(url,options)=>{calls.push({url,options});return {ok:true,json:async()=>url.endsWith('/state')?{api:1,id:pair.id,led:false}:{ok:true}};});
+ setRequestTransport(async(url,options)=>{calls.push({url,options});return {ok:true,json:async()=>url.includes('/state')?{api:1,id:pair.id,led:false}:{ok:true}};});
  try {
   assert.equal((await waitForBox(pair)).id,pair.id);
   await request(pair,'text','Привет');await request(pair,'led?on=1','');
@@ -80,3 +80,6 @@ test('VPN guidance is preserved and stops redundant connection retries',async()=
 test('25 pixel fill does not wrap between rows',async()=>{const {floodFill}=await import('../mobile/src/paint.mjs');const f=Array(625).fill('#ffffff');f[24]=f[25]='#000000';assert.equal(floodFill(f,24,'#ff0000')[25],'#000000');});
 
 test('compact TFT QR resolves only local AziBox identities',()=>{assert.deepEqual(parsePairing(`azibox://${pair.id}/${pair.key}`),pair);for(const bad of ['azibox://evil.example/key','azibox://abc123/short','https://abc123/'+pair.key])assert.throws(()=>parsePairing(bad));});
+
+test('standard Wi-Fi QR joins the same box as application QR',()=>{assert.deepEqual(parsePairing(`WIFI:T:WPA;S:${pair.ssid};P:${pair.key};;`),pair);assert.throws(()=>parsePairing(`WIFI:T:nopass;S:${pair.ssid};;`));});
+test('explicit connection claims application control but heartbeat does not',async()=>{const calls=[];const fetcher=async(url)=>{calls.push(url);return {ok:true,json:async()=>({api:1,id:pair.id,led:false})};};await waitForBox(pair,1,fetcher);await request(pair,'state',undefined,fetcher);assert.match(calls[0],/client=app&claim=1$/);assert.match(calls[1],/client=app$/);});

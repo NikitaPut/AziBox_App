@@ -40,5 +40,5 @@ if [[ ! -f app/debug.keystore ]]; then
     -dname 'CN=Android Debug,O=Android,C=US' -keyalg RSA -keysize 2048 -validity 10000
 fi
 ./gradlew assembleRelease --no-daemon --max-workers=2 -PreactNativeArchitectures="${AZIBOX_ANDROID_ABIS:-armeabi-v7a,arm64-v8a,x86_64}"
-cp app/build/outputs/apk/release/app-release.apk "$project_root/releases/AziBox-0.3.1-preview.apk"
-"$sdk_root/build-tools/36.0.0/apksigner" verify --verbose "$project_root/releases/AziBox-0.3.1-preview.apk"
+cp app/build/outputs/apk/release/app-release.apk "$project_root/releases/AziBox-0.4.0-preview.apk"
+"$sdk_root/build-tools/36.0.0/apksigner" verify --verbose "$project_root/releases/AziBox-0.4.0-preview.apk"

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+g++ -std=c++11 -Wall -Wextra -Werror tests/connection_test.cpp -o /tmp/azibox-connection-test
+/tmp/azibox-connection-test
 g++ -std=c++11 -Wall -Wextra -Werror tests/model_test.cpp -o /tmp/azibox-model-test
 /tmp/azibox-model-test
 g++ -std=c++11 -Wall -Wextra -Werror tests/snake_test.cpp -o /tmp/azibox-snake-test

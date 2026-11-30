@@ -2,7 +2,7 @@
   "expo": {
     "name": "AziBox",
     "slug": "azibox",
-    "version": "0.3.1",
+    "version": "0.4.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
@@ -20,7 +20,7 @@
         "com.apple.developer.networking.HotspotConfiguration": true,
         "com.apple.developer.networking.wifi-info": true
       },
-      "buildNumber": "13"
+      "buildNumber": "14"
     },
     "android": {
       "package": "ru.azibox.controller",
@@ -34,7 +34,7 @@
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
-      "versionCode": 13,
+      "versionCode": 14,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#10233B"

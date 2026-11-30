@@ -22,7 +22,7 @@ class AziBoxNetworkModule(private val context: ReactApplicationContext) : ReactC
     @ReactMethod
     fun request(path: String, key: String, body: String?, promise: Promise) {
         // The bridge is deliberately limited to the local AziBox API; no arbitrary URLs or redirects.
-        if (!path.matches(Regex("[a-z]+(?:\\?[a-z0-9=&]+)?")) || !key.matches(Regex("[a-f0-9]{24}")) || (body?.length ?: 0) > 2048) {
+        if (!path.matches(Regex("[a-z]+(?:/[a-z]+)?(?:\\?[a-z0-9=&]+)?")) || !key.matches(Regex("[a-f0-9]{24}")) || (body?.length ?: 0) > 5200) {
             promise.reject("invalid_request", "Некорректная команда бокса"); return
         }
         executor.execute {

@@ -23,12 +23,11 @@ outputs/
 
 # Publish only the current Android installer and firmware binaries.
 releases/*
-!releases/AziBox-0.3.1-preview.apk
-!releases/azibox-headless-0.3.0.bin
-!releases/azibox-tft-0.3.0.bin
+!releases/AziBox-0.4.0-preview.apk
+!releases/azibox-tft-0.4.0.bin
 !releases/SHA256SUMS-current.txt
 !releases/README.md
-!releases/AziBox-Windows-Flasher-1.0.2.zip
+!releases/AziBox-Windows-Flasher-1.1.0.zip
 
 # Generated portable Windows components; distributed together in the release ZIP.
 windows-flasher/runtime/
@@ -46,3 +45,5 @@ pairing*.png
 
 # Project notes remain local.
 /docs/
+
+firmware/src/generated_web.h
