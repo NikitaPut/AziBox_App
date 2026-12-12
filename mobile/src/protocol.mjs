@@ -1,4 +1,4 @@
-export const SIDE = 25;
+export const SIDE = 8;
 export const MAX_FRAMES = 8;
 export function parsePairing(raw) {
  const wifi=typeof raw==='string'?raw.trim().match(/^WIFI:T:WPA;S:AziBox-([a-f0-9]{1,8});P:([a-f0-9]{24});;$/):null;
@@ -7,11 +7,11 @@ export function parsePairing(raw) {
  if(compact)return parsePairing(JSON.stringify({v:1,id:compact[1],ssid:`AziBox-${compact[1]}`,host:'192.168.4.1',key:compact[2],password:compact[2]}));
  let p;
  try { p=JSON.parse(raw.replace(/^\uFEFF/,'').trim()); } catch { throw new Error('Это не QR-код AziBox'); }
- if(!p || p.v!==1 || !/^[a-f0-9]{1,8}$/.test(p.id) || p.ssid!==`AziBox-${p.id}` ||
- p.host!=='192.168.4.1' || !/^[a-f0-9]{24}$/.test(p.key) || p.password!==p.key) {
+ if(!p || ![1,2].includes(p.v) || !/^[a-f0-9]{1,8}$/.test(p.id) || p.ssid!==`AziBox-${p.id}` ||
+ p.host!=='192.168.4.1' || !/^[a-f0-9]{24}$/.test(p.key) || (p.v===1?p.password!==p.key:p.password!=='azibox888')) {
  throw new Error('Неверные данные подключения AziBox');
  }
- return {v:1,id:p.id,ssid:p.ssid,host:p.host,key:p.key,password:p.password};
+ return {v:p.v,id:p.id,ssid:p.ssid,host:p.host,key:p.key,password:p.password};
 }
 // Android exposes displayValue as data and rawValue as raw. Prefer the original.
 export function parseScannedPairing(result) {
@@ -40,7 +40,7 @@ export async function request(pair, path, body, fetcher=requestTransport) {
  const response=await fetcher(`http://${pair.host}/v1/${path==='state'?'state?client=app':path}`,{
  method:body===undefined?'GET':'POST', headers:{'X-AziBox-Key':pair.key,'Content-Type':'text/plain; charset=utf-8'},
  body,signal:abort.signal});
- if(!response.ok)throw new Error(response.status===401?'Подключение устарело. Отсканируйте QR повторно.':'Бокс не смог выполнить команду. Попробуйте ещё раз.');
+ if(!response.ok)throw new Error(response.status===401?'Подключение устарело. Подключите бокс заново и коснитесь его сенсора.':'Бокс не смог выполнить команду. Попробуйте ещё раз.');
  const result=await response.json();
  if((path==='state'||path.startsWith('state?')) && (result.api!==1 || result.id!==pair.id || typeof result.led!=='boolean'))throw new Error('Подключён другой бокс или несовместимая прошивка');
  return result;

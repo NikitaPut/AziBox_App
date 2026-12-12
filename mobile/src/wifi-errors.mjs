@@ -8,7 +8,7 @@ export function wifiErrorMessage(error) {
   locationServicesDisabled:'Включите геолокацию телефона и повторите подключение.',
   couldNotDetectSSID:'Бокс не найден. Проверьте питание и подойдите ближе.',
   didNotFindNetwork:'Сеть бокса не найдена. Проверьте питание и подойдите ближе.',
-  authenticationErrorOccurred:'Не подошли данные сети. Отсканируйте QR бокса повторно.',
+  authenticationErrorOccurred:'Не подошли данные сети. Обновите прошивку бокса и подключитесь заново.',
   timeoutOccurred:'Телефон не успел подключиться. Подойдите ближе к боксу и повторите.',
   android10ImmediatelyDroppedConnection:'Телефон разорвал связь с боксом. Повторите подключение и подтвердите работу без интернета.',
   unableToConnect:'Не удалось подключиться к боксу. Проверьте питание, Wi-Fi и повторите.'

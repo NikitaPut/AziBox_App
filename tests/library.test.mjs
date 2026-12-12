@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {decodeLibrary,putProject,writeLibrary} from '../mobile/src/library.mjs';
-const frame=Array(625).fill('#ff5577');const project={id:'p123',name:'Мой кот',frames:[frame,[...frame]],interval:500,updatedAt:1};
+const frame=Array(64).fill('#ff5577');const project={id:'p123',name:'Мой кот',frames:[frame,[...frame]],interval:500,updatedAt:1};
 let disk=null;const storage={async setItem(_,value){disk=value;}};
 assert.deepEqual(decodeLibrary(null),[]);
 let projects=putProject([],project);project.frames[0][0]='#ffffff';assert.equal(projects[0].frames[0][0],'#ff5577');
@@ -13,10 +13,10 @@ await writeLibrary(storage,[]);assert.deepEqual(decodeLibrary(disk),[]);
 console.log('Library: persistence, animation timing, update, deletion, validation and write failure passed');
 
 const legacy={...project,frames:[Array(256).fill('#aabbcc')]};
-const upgraded=decodeLibrary(JSON.stringify({v:1,projects:[legacy]}));assert.equal(upgraded[0].frames[0].length,625);assert.equal(upgraded[0].frames[0][4*25+4],'#aabbcc');assert.equal(upgraded[0].frames[0][0],'#000000');
+const upgraded=decodeLibrary(JSON.stringify({v:1,projects:[legacy]}));assert.equal(upgraded[0].frames[0].length,64);assert.equal(upgraded[0].frames[0][63],'#aabbcc');assert.equal(upgraded[0].frames[0][0],'#aabbcc');
 const {withStarters}=await import('../mobile/src/library.mjs');
 const starters=withStarters([]);assert.equal(starters.length,8);assert(starters.some(p=>p.frames.length>1));assert.equal(withStarters(starters).length,8);
 await writeLibrary(storage,starters);const loaded=decodeLibrary(disk);assert.deepEqual(loaded,starters);
-await writeLibrary(storage,loaded.filter(p=>p.id!=='pbase-capy'));assert(!decodeLibrary(disk).some(p=>p.id==='pbase-capy'));
-const full=Array.from({length:50},(_,i)=>({...project,id:`pfull-${i}`,frames:Array.from({length:8},()=>Array(625).fill('#abcdef'))}));await writeLibrary(storage,full);assert(Buffer.byteLength(disk)<2*1024*1024);assert.equal(decodeLibrary(disk).length,50);
-console.log('25×25: legacy migration, presets, deletion persistence and 50 animations under 2 MiB passed');
+await writeLibrary(storage,loaded.filter(p=>p.id!=='pbase8-heart'));assert(!decodeLibrary(disk).some(p=>p.id==='pbase8-heart'));
+const full=Array.from({length:50},(_,i)=>({...project,id:`pfull-${i}`,frames:Array.from({length:8},()=>Array(64).fill('#abcdef'))}));await writeLibrary(storage,full);assert(Buffer.byteLength(disk)<2*1024*1024);assert.equal(decodeLibrary(disk).length,50);
+console.log('8×8: legacy migration, presets, deletion persistence and 50 animations under 2 MiB passed');

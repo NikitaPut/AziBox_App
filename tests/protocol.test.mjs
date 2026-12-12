@@ -8,8 +8,8 @@ test('QR accepts only versioned local box identity',()=>{
  assert.throws(()=>parsePairing('null'));assert.throws(()=>parsePairing('bad'));
 });
 test('frame serialization matches firmware RGB and fixed size',()=>{
- const pixels=Array(625).fill('#000000');pixels[0]='#FF0088';const body=encodeFrame(pixels);
- assert.equal(body.length,3750);assert.equal(body.slice(0,6),'ff0088');assert.throws(()=>encodeFrame(['#000000']));pixels[9]='invalid';assert.throws(()=>encodeFrame(pixels));
+ const pixels=Array(64).fill('#000000');pixels[0]='#FF0088';const body=encodeFrame(pixels);
+ assert.equal(body.length,384);assert.equal(body.slice(0,6),'ff0088');assert.throws(()=>encodeFrame(['#000000']));pixels[9]='invalid';assert.throws(()=>encodeFrame(pixels));
 });
 test('UTF8 limit applies to Cyrillic, not only character count',()=>{assert.equal(textBody('я'.repeat(80)).length,80);assert.throws(()=>textBody('я'.repeat(81)));});
 test('API identifies the actual box and supplies key',async()=>{
@@ -77,9 +77,11 @@ test('VPN guidance is preserved and stops redundant connection retries',async()=
  assert.equal(calls,1);
 });
 
-test('25 pixel fill does not wrap between rows',async()=>{const {floodFill}=await import('../mobile/src/paint.mjs');const f=Array(625).fill('#ffffff');f[24]=f[25]='#000000';assert.equal(floodFill(f,24,'#ff0000')[25],'#000000');});
+test('8 pixel fill does not wrap between rows',async()=>{const {floodFill}=await import('../mobile/src/paint.mjs');const f=Array(64).fill('#ffffff');f[7]=f[8]='#000000';assert.equal(floodFill(f,7,'#ff0000')[8],'#000000');});
 
 test('compact TFT QR resolves only local AziBox identities',()=>{assert.deepEqual(parsePairing(`azibox://${pair.id}/${pair.key}`),pair);for(const bad of ['azibox://evil.example/key','azibox://abc123/short','https://abc123/'+pair.key])assert.throws(()=>parsePairing(bad));});
 
 test('standard Wi-Fi QR joins the same box as application QR',()=>{assert.deepEqual(parsePairing(`WIFI:T:WPA;S:${pair.ssid};P:${pair.key};;`),pair);assert.throws(()=>parsePairing(`WIFI:T:nopass;S:${pair.ssid};;`));});
 test('explicit connection claims application control but heartbeat does not',async()=>{const calls=[];const fetcher=async(url)=>{calls.push(url);return {ok:true,json:async()=>({api:1,id:pair.id,led:false})};};await waitForBox(pair,1,fetcher);await request(pair,'state',undefined,fetcher);assert.match(calls[0],/client=app&claim=1$/);assert.match(calls[1],/client=app$/);});
+
+ test('matrix pairing uses public Wi-Fi credential and a separate confirmed key',()=>{const p={...pair,v:2,password:'azibox888'};assert.deepEqual(parsePairing(JSON.stringify(p)),p);assert.throws(()=>parsePairing(JSON.stringify({...p,password:'wrong'})));});

@@ -1,4 +1,4 @@
-export interface Pairing {v:1;id:string;ssid:string;host:string;key:string;password:string}
+export interface Pairing {v:1|2;id:string;ssid:string;host:string;key:string;password:string}
 export const SIDE:number;
 export const MAX_FRAMES:number;
 export function parsePairing(raw:string):Pairing;

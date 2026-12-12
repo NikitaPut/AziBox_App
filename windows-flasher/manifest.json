@@ -1,12 +1,12 @@
 {
-  "package_version": "1.1.1",
+  "package_version": "1.2.1",
   "firmware": {
-    "tft": {
-      "file": "firmware/azibox-tft-0.4.1.bin",
-      "label": "Бокс с экраном ST7735",
-      "version": "0.4.1",
-      "size": 391712,
-      "sha256": "d5a6c9ab830b983b2d02dd8bb7e5c7b890a2237b59470404c31a3ca7bdf95548"
+    "matrix": {
+      "file": "firmware/azibox-matrix8-0.5.1.bin",
+      "label": "AziBox — матрица WS2812B 8×8",
+      "version": "0.5.1",
+      "size": 381248,
+      "sha256": "4a9641969d5c245927678fc73b74c1083348e2b0120511f041d1a0a9c9bb3b83"
     }
   },
   "esptool": {

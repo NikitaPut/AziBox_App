@@ -1,12 +1,12 @@
 import {starterProjects} from './presets.mjs';
 import {encodeFrame,MAX_FRAMES,SIDE} from './protocol.mjs';
-export const LIBRARY_KEY='azibox.library.v1';
+export const LIBRARY_KEY='azibox.library.matrix8.v1';
 export const MAX_PROJECTS=50;
 export function validateProject(p){
  if(!p||typeof p.id!=='string'||!/^p[0-9a-z-]+$/.test(p.id)||typeof p.name!=='string'||!p.name.trim()||p.name.length>40||!Array.isArray(p.frames)||p.frames.length<1||p.frames.length>MAX_FRAMES||!Number.isInteger(p.interval)||p.interval<100||p.interval>2000||!Number.isFinite(p.updatedAt))throw new Error('Файл рисунков повреждён. Сохранение остановлено, чтобы не потерять работы.');
  const frames=p.frames.map(frame=>{
- if(typeof frame==='string'&&frame.length===SIDE*SIDE*6&&/^[0-9a-f]+$/i.test(frame))frame=Array.from({length:SIDE*SIDE},(_,i)=>'#'+frame.slice(i*6,i*6+6));
- if(Array.isArray(frame)&&frame.length===256){if(frame.some(c=>typeof c!=='string'||!/^#[0-9a-fA-F]{6}$/.test(c)))throw new Error('Повреждён старый кадр');const result=Array(SIDE*SIDE).fill('#000000');const offset=Math.floor((SIDE-16)/2);for(let y=0;y<16;y++)for(let x=0;x<16;x++)result[(y+offset)*SIDE+x+offset]=frame[y*16+x];return result;}
+ if(typeof frame==='string'&&[64,256,625].some(n=>frame.length===n*6)&&/^[0-9a-f]+$/i.test(frame))frame=Array.from({length:frame.length/6},(_,i)=>'#'+frame.slice(i*6,i*6+6));
+ if(Array.isArray(frame)&&[256,625].includes(frame.length)){if(frame.some(c=>typeof c!=='string'||!/^#[0-9a-fA-F]{6}$/.test(c)))throw new Error('Повреждён старый кадр');const n=Math.sqrt(frame.length);return Array.from({length:SIDE*SIDE},(_,i)=>frame[Math.floor(Math.floor(i/SIDE)*n/SIDE)*n+Math.floor(i%SIDE*n/SIDE)]);}
  encodeFrame(frame);return [...frame];});
  return {id:p.id,name:p.name,frames,interval:p.interval,updatedAt:p.updatedAt};
 }

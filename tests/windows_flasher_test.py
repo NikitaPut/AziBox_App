@@ -70,7 +70,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_five_boards_really_run_in_parallel_and_verify_after_backup(self):
         self.runner.barrier = threading.Barrier(5)
-        self.f.start(['COM3', 'COM4', 'COM5', 'COM6', 'COM7'], 'tft')
+        self.f.start(['COM3', 'COM4', 'COM5', 'COM6', 'COM7'], 'matrix')
         state = wait_done(self.f)
         self.assertEqual([r['state'] for r in state['rows']], ['done'] * 5)
         for row in state['rows']:
@@ -83,7 +83,7 @@ class WorkflowTests(unittest.TestCase):
     def test_one_failed_port_does_not_stop_other_boards(self):
         self.runner.failed_port = 'COM4'
         self.runner.fail_phase = 'read_flash'
-        self.f.start(['COM3', 'COM4', 'COM5'], 'tft')
+        self.f.start(['COM3', 'COM4', 'COM5'], 'matrix')
         rows = wait_done(self.f)['rows']
         self.assertEqual([r['state'] for r in rows], ['done', 'error', 'done'])
         self.assertNotIn(('COM4', 115200, 'write_flash'), self.runner.calls)
@@ -91,13 +91,13 @@ class WorkflowTests(unittest.TestCase):
 
     def test_wrong_flash_size_never_reads_or_writes(self):
         self.runner.size = 2
-        self.f.start(['COM3'], 'tft')
+        self.f.start(['COM3'], 'matrix')
         self.assertEqual(wait_done(self.f)['rows'][0]['state'], 'error')
         self.assertEqual([c[2] for c in self.runner.calls], ['flash_id'])
 
     def test_verification_failure_is_not_marked_as_success(self):
         self.runner.failed_port, self.runner.fail_phase = 'COM3', 'verify_flash'
-        self.f.start(['COM3'], 'tft')
+        self.f.start(['COM3'], 'matrix')
         row = wait_done(self.f)['rows'][0]
         self.assertEqual(row['state'], 'error')
         self.assertTrue(row['backup'])
@@ -106,14 +106,14 @@ class WorkflowTests(unittest.TestCase):
         for ports in [[], ['COM3', 'COM3'], ['COM3;calc.exe'], ['COM99'],
                       ['COM3', 'COM4', 'COM5', 'COM6', 'COM7', 'COM8']]:
             with self.assertRaises(ValueError):
-                self.f.start(ports, 'tft')
+                self.f.start(ports, 'matrix')
         self.assertFalse(self.runner.calls)
 
     def test_corrupted_firmware_cannot_start(self):
-        image = self.root / self.f.manifest['firmware']['tft']['file']
+        image = self.root / self.f.manifest['firmware']['matrix']['file']
         image.write_bytes(b'bad image')
         with self.assertRaises(ValueError):
-            self.f.start(['COM3'], 'tft')
+            self.f.start(['COM3'], 'matrix')
         self.assertFalse(self.runner.calls)
 
     def test_partial_backup_never_allows_write(self):
@@ -124,7 +124,7 @@ class WorkflowTests(unittest.TestCase):
                 Path(args[-1]).write_bytes(b'partial')
             return result
         self.f.runner = runner
-        self.f.start(['COM3'], 'tft')
+        self.f.start(['COM3'], 'matrix')
         self.assertEqual(wait_done(self.f)['rows'][0]['state'], 'error')
         self.assertFalse(any(c[2] == 'write_flash' for c in original.calls))
 
@@ -136,7 +136,7 @@ class WorkflowTests(unittest.TestCase):
                 self.f.request_stop()
             return result
         self.f.runner = runner
-        self.f.start(['COM3'], 'tft')
+        self.f.start(['COM3'], 'matrix')
         row = wait_done(self.f)['rows'][0]
         self.assertEqual(row['state'], 'stopped')
         self.assertTrue(row['backup'])
@@ -152,11 +152,11 @@ class WorkflowTests(unittest.TestCase):
                 release.wait(4)
             return original(row, baud, args, timeout)
         self.f.runner = runner
-        self.f.start(['COM3'], 'tft')
+        self.f.start(['COM3'], 'matrix')
         self.assertTrue(entered.wait(2))
         try:
             with self.assertRaises(ValueError):
-                self.f.start(['COM4'], 'tft')
+                self.f.start(['COM4'], 'matrix')
         finally:
             release.set()
         self.assertEqual(wait_done(self.f)['rows'][0]['state'], 'done')
@@ -169,7 +169,7 @@ class WorkflowTests(unittest.TestCase):
                 raise RuntimeError('bad cable at high baud')
             return original(row, baud, args, timeout)
         self.f.runner = runner
-        self.f.start(['COM3'], 'tft')
+        self.f.start(['COM3'], 'matrix')
         self.assertEqual(wait_done(self.f)['rows'][0]['state'], 'done')
         self.assertIn(('COM3', 115200, 'write_flash'), original.calls)
 
@@ -204,12 +204,12 @@ class HTTPTests(unittest.TestCase):
     def test_requires_session_and_rejects_cross_site_origin_or_host(self):
         for options in [{'auth': False}, {'origin': 'https://example.com'}, {'host': 'attacker.test'}]:
             with self.assertRaises(urllib.error.HTTPError) as ctx:
-                self.request('/api/start', {'ports': ['COM3'], 'firmware': 'tft'}, **options)
+                self.request('/api/start', {'ports': ['COM3'], 'firmware': 'matrix'}, **options)
             self.assertEqual(ctx.exception.code, 403)
         self.assertFalse(self.f.snapshot()['rows'])
 
     def test_http_batch_and_status(self):
-        with self.request('/api/start', {'ports': ['COM3'], 'firmware': 'tft'}) as response:
+        with self.request('/api/start', {'ports': ['COM3'], 'firmware': 'matrix'}) as response:
             self.assertEqual(response.status, 200)
         wait_done(self.f)
         with self.request('/api/status') as response:
