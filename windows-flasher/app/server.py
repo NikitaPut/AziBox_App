@@ -12,6 +12,15 @@ from core import Flasher
 
 ROOT = Path(__file__).resolve().parents[1]
 
+def open_window(url):
+    print('Прошивальщик запущен. Если браузер не открылся, скопируйте этот адрес в его адресную строку:', flush=True)
+    print(url, flush=True)
+    try:
+        if not webbrowser.open(url):
+            print('Автоматически открыть браузер не удалось. Используйте адрес выше.', flush=True)
+    except Exception:
+        print('Автоматически открыть браузер не удалось. Используйте адрес выше.', flush=True)
+
 def serve(flasher, port=0, open_browser=True, ready=None):
     token = secrets.token_urlsafe(32)
     class Handler(BaseHTTPRequestHandler):
@@ -102,39 +111,39 @@ def serve(flasher, port=0, open_browser=True, ready=None):
         (ROOT / 'data').mkdir(exist_ok=True)
         (ROOT / 'data/session.json').write_text(json.dumps({'url': url}), encoding='utf-8')
     if open_browser:
-        webbrowser.open(url)
+        open_window(url)
     try:
         server.serve_forever()
     finally:
         server.server_close()
         flasher.pool.shutdown(wait=True)
 
-if __name__ == '__main__':
+def main():
+    if os.name != 'nt':
+        raise RuntimeError('Для запуска используйте Windows 10 или 11, 64 бита.')
+    import ctypes
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    kernel.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_bool, ctypes.c_wchar_p]
+    kernel.CreateMutexW.restype = ctypes.c_void_p
+    instance = kernel.CreateMutexW(None, False, 'Local\\AziBoxBatchFlasher')
+    if not instance:
+        raise RuntimeError('Не удалось запустить программу. Попробуйте ещё раз.')
+    if ctypes.get_last_error() == 183:
+        try:
+            url = json.loads((ROOT / 'data/session.json').read_text(encoding='utf-8'))['url']
+            parsed = urlsplit(url)
+            if parsed.scheme != 'http' or parsed.hostname != '127.0.0.1':
+                raise ValueError()
+            open_window(url)
+        except Exception as error:
+            raise RuntimeError('Программа уже запущена. Найдите её открытое окно с адресом браузера.') from error
+        return
     try:
-        if os.name != 'nt':
-            raise RuntimeError('Для запуска используйте Windows 10 или 11, 64 бита.')
-        import ctypes
-        kernel = ctypes.WinDLL('kernel32', use_last_error=True)
-        kernel.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_bool, ctypes.c_wchar_p]
-        kernel.CreateMutexW.restype = ctypes.c_void_p
-        instance = kernel.CreateMutexW(None, False, 'Local\\AziBoxBatchFlasher')
-        if not instance:
-            raise RuntimeError('Не удалось запустить программу. Попробуйте ещё раз.')
-        if ctypes.get_last_error() == 183:
-            try:
-                url = json.loads((ROOT / 'data/session.json').read_text(encoding='utf-8'))['url']
-                parsed = urlsplit(url)
-                if parsed.scheme == 'http' and parsed.hostname == '127.0.0.1':
-                    webbrowser.open(url)
-                else:
-                    raise ValueError()
-            except Exception:
-                ctypes.windll.user32.MessageBoxW(None, 'Программа уже запущена. Откройте её вкладку в браузере.', 'AziBox', 0)
-            sys.exit(0)
         serve(Flasher(ROOT))
-    except Exception as error:
-        if os.name == 'nt':
-            import ctypes
-            ctypes.windll.user32.MessageBoxW(None, str(error), 'AziBox — не удалось запустить', 0x10)
-        else:
-            raise
+    finally:
+        kernel.CloseHandle.argtypes = [ctypes.c_void_p]
+        kernel.CloseHandle(instance)
+
+if __name__ == '__main__':
+    from bootstrap import run
+    sys.exit(run(main))
