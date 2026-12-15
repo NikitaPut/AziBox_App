@@ -47,3 +47,9 @@ pairing*.png
 /docs/
 
 firmware/src/generated_web.h
+
+# Exclude generation prompt files.
+*[Pp][Rr][Oo][Mm][Pp][Tt]*
+*промпт*
+*Промпт*
+mobile/assets/ICON.md
