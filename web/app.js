@@ -3,7 +3,7 @@ import {LIBRARY_KEY,decodeLibrary,putProject,writeLibrary,validateProject,withSt
 import {floodFill} from './paint.mjs';
 const $=id=>document.getElementById(id),blank=()=>Array(SIDE*SIDE).fill('#000000');
 const gameNames={snake:'Змейка',tetris:'Тетрис',arkanoid:'Арканоид',air:'Воздушные битвы',tanks:'Battle City',runner:'Lode Runner'};
-const help={snake:'Собирай яблоки, избегай стен и хвоста.',tetris:'Собирай строки. ↑ и первое действие поворачивают фигуру, второе сбрасывает её вниз.',arkanoid:'Двигай платформу влево и вправо и отбивай мяч.',air:'Управляй самолётом стрелками и стреляй первым действием.',tanks:'Защити голубую базу. Стрелки двигают танк, первое действие стреляет.',runner:'Собери золото, используй лестницы. Действия копают слева и справа.'};
+const help={snake:'Собирай яблоки. Через край можно перейти на другую сторону; избегай своего хвоста.',tetris:'Фигуры падают медленно. Собирай строки. ↑ и первое действие поворачивают фигуру, второе сбрасывает её вниз.',arkanoid:'Двигай платформу влево и вправо и отбивай мяч.',air:'Управляй самолётом стрелками и стреляй первым действием.',tanks:'Защити голубую базу. Стрелки двигают танк, первое действие стреляет.',runner:'Собери золото, используй лестницы. Действия копают слева и справа.'};
 
 let frames=[blank()],index=0,undo=[],tool='pencil',projectId=null,dirty=false,projects=[],libraryReady=false,tab='paint',preview=null,previewIndex=0;
 let connected=false,working=false,pending=0,chain=Promise.resolve(),game=null,lastHeartbeat=0,connecting=false;

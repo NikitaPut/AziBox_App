@@ -2,12 +2,12 @@ import React,{useEffect,useRef,useState} from 'react';
 import {Alert,AppState,Pressable,Text,View,StyleSheet} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Pairing,request} from './protocol.mjs';
-const catalog=[['snake','Змейка','Собирай яблоки. Избегай стен и хвоста.'],['tetris','Тетрис','Собирай полные строки. ↑ или ↻ поворачивает фигуру, ⤓ сбрасывает её вниз.'],['arkanoid','Арканоид','Двигай платформу влево и вправо. Отбивай мяч и разбей все кирпичи.'],['air','Воздушные битвы','Управляй самолётом стрелками и стреляй. У тебя три жизни.'],['tanks','Battle City','Защити голубую базу внизу. Стреляй в танк противника, кирпичи разрушаются.'],['runner','Lode Runner','Собери всё золото. Поднимайся по лестницам, избегай охранника. Кнопки копают слева и справа.']] as const;
+const catalog=[['snake','Змейка','Собирай яблоки. Через край можно перейти на другую сторону. Избегай своего хвоста.'],['tetris','Тетрис','Фигуры падают медленно. Собирай полные строки. ↑ или ↻ поворачивает фигуру, ⤓ сбрасывает её вниз.'],['arkanoid','Арканоид','Двигай платформу влево и вправо. Отбивай мяч и разбей все кирпичи.'],['air','Воздушные битвы','Управляй самолётом стрелками и стреляй. У тебя три жизни.'],['tanks','Battle City','Защити голубую базу внизу. Стреляй в танк противника, кирпичи разрушаются.'],['runner','Lode Runner','Собери всё золото. Поднимайся по лестницам, избегай охранника. Кнопки копают слева и справа.']] as const;
 
 type State={game:string;active:boolean;paused:boolean;over:boolean;won:boolean;score:number;level:number;lives:number;pixels?:string};
 type Save={v:number;game:string;data:string};
 export function Games({pair,connected}:{pair:Pairing|null;connected:boolean}){
- const [selected,setSelected]=useState('snake'),[game,setGame]=useState<State|null>(null),[message,setMessage]=useState('Выбери игру и подключи бокс'),[best,setBest]=useState<Record<string,number>>({}),[saves,setSaves]=useState<Record<string,Save>>({}),[speed,setSpeed]=useState(350),[busy,setBusy]=useState(false);
+ const [selected,setSelected]=useState('snake'),[game,setGame]=useState<State|null>(null),[message,setMessage]=useState('Выбери игру и подключи бокс'),[best,setBest]=useState<Record<string,number>>({}),[saves,setSaves]=useState<Record<string,Save>>({}),[speed,setSpeed]=useState(500),[busy,setBusy]=useState(false);
  const held=useRef<ReturnType<typeof setInterval>|null>(null);
  function stopHold(){if(held.current){clearInterval(held.current);held.current=null;}}
  useEffect(()=>()=>stopHold(),[]);

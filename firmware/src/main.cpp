@@ -49,7 +49,7 @@ void touchAction(unsigned action){
  else if(action==2){arcade.stop();reveal((viewMode+1)%3);sound.play(azi::soundDouble,millis(),2);lastAutoView=millis();}
  else if(action==3){arcade.stop();autoViews=!autoViews;displayOn=true;dirty=true;lastAutoView=millis();sound.play(azi::soundTriple,millis(),2);}
  else if(action==4)showInfo(WiFi.softAPIP().toString());
- else if(action==5){showInfo("AziBox 0.5.1");sound.play(azi::melody(os_random()%azi::melodyCount),millis(),2);}
+ else if(action==5){showInfo("AziBox 0.5.2");sound.play(azi::melody(os_random()%azi::melodyCount),millis(),2);}
 }
 void gameState(){
  String b="{\"game\":\""+String(azi::Arcade::name(arcade.kind))+"\",\"side\":8,\"active\":"+(arcade.active?"true":"false")+",\"paused\":"+(arcade.paused?"true":"false")+",\"over\":"+(arcade.over?"true":"false")+",\"won\":"+(arcade.won?"true":"false")+",\"score\":"+arcade.score+",\"level\":"+arcade.level+",\"lives\":"+arcade.lives+"}";server.send(200,"application/json",b);
@@ -77,12 +77,12 @@ void setup(){
  f=LittleFS.open("/text","r");if(f){text=f.readString();f.close();}
  f=LittleFS.open("/m8playback","r");if(f){String a=f.readStringUntil(',');String b=f.readString();unsigned n,ms;if(azi::number(a.c_str(),1,8,n)&&azi::number(b.c_str(),100,2000,ms)){bool valid=true;for(unsigned i=0;i<n;i++)if(!loaded[i])valid=false;if(valid){count=n;intervalMs=ms;playing=true;}}f.close();}
  WiFi.persistent(false);WiFi.mode(WIFI_AP);if(!WiFi.softAP(ssid.c_str(),wifiPassword,1,false,2))return;
- dns.start(53,"*",IPAddress(192,168,4,1));screen.begin();f=LittleFS.open("/m8layout","r");if(f){unsigned r,z;String a=f.readStringUntil(','),b=f.readString();if(azi::number(a.c_str(),0,3,r)&&azi::number(b.c_str(),0,1,z)){screen.rotation=r;screen.serpentine=z;}f.close();}Serial.println("\nAziBox 0.5.1");printPairing();server.collectHeaders("X-AziBox-Key","X-AziBox-Client","Cookie","Origin");
+ dns.start(53,"*",IPAddress(192,168,4,1));screen.begin();f=LittleFS.open("/m8layout","r");if(f){unsigned r,z;String a=f.readStringUntil(','),b=f.readString();if(azi::number(a.c_str(),0,3,r)&&azi::number(b.c_str(),0,1,z)){screen.rotation=r;screen.serpentine=z;}f.close();}Serial.println("\nAziBox 0.5.2");printPairing();server.collectHeaders("X-AziBox-Key","X-AziBox-Client","Cookie","Origin");
  for(unsigned i=0;i<sizeof(webAssets)/sizeof(webAssets[0]);i++){const WebAsset* asset=&webAssets[i];server.on(asset->path,HTTP_GET,[asset]{serveWeb(*asset);});}
  server.on("/v1/browser",HTTP_POST,[]{if(!authorized())return;webHeaders();server.sendHeader("Set-Cookie","azibox="+secret+"; Path=/; HttpOnly; SameSite=Strict; Max-Age=31536000");ok();});
  server.on("/v1/state",HTTP_GET,[]{if(!authorized())return;claimController();
  const char* display="ws2812b";
- String body="{\"api\":1,\"id\":\""+id+"\",\"firmware\":\"0.5.1\",\"display\":\""+display+"\",\"frameSide\":8,\"games\":[\"snake\",\"tetris\",\"arkanoid\",\"air\",\"tanks\",\"runner\"],\"led\":"+(led?"true":"false")+",\"playing\":"+(playing?"true":"false")+",\"current\":"+current+",\"count\":"+count+",\"interval\":"+intervalMs+",\"heap\":"+ESP.getFreeHeap()+",\"rotation\":"+screen.rotation+",\"zigzag\":"+(screen.serpentine?"true":"false")+"}";server.send(200,"application/json",body);});
+ String body="{\"api\":1,\"id\":\""+id+"\",\"firmware\":\"0.5.2\",\"display\":\""+display+"\",\"frameSide\":8,\"games\":[\"snake\",\"tetris\",\"arkanoid\",\"air\",\"tanks\",\"runner\"],\"led\":"+(led?"true":"false")+",\"playing\":"+(playing?"true":"false")+",\"current\":"+current+",\"count\":"+count+",\"interval\":"+intervalMs+",\"heap\":"+ESP.getFreeHeap()+",\"rotation\":"+screen.rotation+",\"zigzag\":"+(screen.serpentine?"true":"false")+"}";server.send(200,"application/json",body);});
  server.on("/v1/info",HTTP_GET,[]{if(!webOrigin()){error(403,"invalid_origin");return;}server.send(200,"application/json","{\"id\":\""+id+"\",\"ssid\":\""+ssid+"\",\"side\":8}");});
  server.on("/v1/pair/start",HTTP_POST,[]{if(!webOrigin()){error(403,"invalid_origin");return;}webHeaders();if(!pairingWindow.start((os_random()%2000000000u)+1,millis(),digitalRead(D6)==HIGH)){error(409,"pairing_busy");return;}arcade.pause();server.send(200,"application/json","{\"nonce\":"+String(pairingWindow.nonce)+"}");});
  server.on("/v1/pair/status",HTTP_GET,[]{if(!webOrigin()){error(403,"invalid_origin");return;}webHeaders();unsigned token;if(!argNumber("nonce",1,2000000000,token))return;if(!pairingWindow.matches(token,millis())){error(410,"pairing_expired");return;}if(!pairingWindow.confirmed){server.send(200,"application/json","{\"waiting\":true}");return;}webHeaders();server.sendHeader("Set-Cookie","azibox="+secret+"; Path=/; HttpOnly; SameSite=Strict; Max-Age=31536000");server.send(200,"application/json",pairing());});
