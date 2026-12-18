@@ -1,12 +1,12 @@
 {
-  "package_version": "1.2.3",
+  "package_version": "1.2.4",
   "firmware": {
     "matrix": {
-      "file": "firmware/azibox-matrix8-0.5.2.bin",
+      "file": "firmware/azibox-matrix8-0.5.4.bin",
       "label": "AziBox — матрица WS2812B 8×8",
-      "version": "0.5.2",
-      "size": 381568,
-      "sha256": "977d68c45012b72d0f976f052fd091819f643ed8262363bab76a02ee8ac9a865"
+      "version": "0.5.4",
+      "size": 382784,
+      "sha256": "d5c5c987acac25bf0e960bd0c8fb51a5fab8aa1776aadc2c0075596b7acb4f1f"
     }
   },
   "esptool": {

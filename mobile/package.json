@@ -1,6 +1,6 @@
 {
   "name": "azibox-mobile",
-  "version": "0.5.0",
+  "version": "0.5.4",
   "private": true,
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
@@ -8,21 +8,38 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "check": "tsc --noEmit",
-    "test": "node ../tests/protocol.test.mjs && node ../tests/library.test.mjs"
+    "test": "node ../tests/protocol.test.mjs && node ../tests/library.test.mjs",
+    "postinstall": "node ../tools/patch_mobile_dependencies.cjs",
+    "security:check": "npm audit --include=dev --audit-level=low"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^2.2.0",
     "expo": "54.0.38",
     "expo-build-properties": "~1.0.10",
-    "expo-camera": "~17.0.10",
     "expo-secure-store": "~15.0.8",
     "react": "19.1.0",
     "react-native": "0.81.5",
     "react-native-safe-area-context": "~5.6.0",
-    "react-native-wifi-reborn": "^4.13.6"
+    "react-native-wifi-reborn": "4.13.6"
   },
   "devDependencies": {
     "@types/react": "~19.1.10",
-    "typescript": "~5.9.2"
+    "typescript": "~5.9.2",
+    "react-test-renderer": "19.1.0"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.1",
+    "glob": "15.0.8",
+    "minimatch@>=7": "11.0.18",
+    "image-size": "2.4.0",
+    "postcss": "8.5.35",
+    "tar": "8.1.9",
+    "terser": "5.51.4",
+    "node-forge": "1.4.5",
+    "chromium-edge-launcher": "2.0.1",
+    "test-exclude": "8.0.0"
+  },
+  "engines": {
+    "node": "^20.19.4 || >=22.13.0"
   }
 }

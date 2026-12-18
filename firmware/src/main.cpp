@@ -16,6 +16,7 @@ extern "C" {
 ESP8266WebServer server(80);
 azi::Arcade arcade;
 Display screen;
+uint32_t layoutPreviewUntil=0;
 azi::SoundPlayer sound;azi::TouchControls touch;
 bool displayOn=true,autoViews=false,brightnessUp=false,brightnessHeld=false;
 uint8_t matrixBrightness=32;uint32_t lastAutoView=0,lastBrightness=0,overlayUntil=0;String overlay;
@@ -41,7 +42,7 @@ String pairing(){return "{\"v\":2,\"id\":\""+id+"\",\"ssid\":\""+ssid+"\",\"pass
 void printPairing(){Serial.println("PAIRING: "+pairing());}
 const char* gameLabel(){const char* n[]={"Змейка","Тетрис","Арканоид","Воздушный бой","Танки","Бегун"};return n[arcade.kind];}
 bool atomicFile(const String& name,const uint8_t* data,size_t size){File f=LittleFS.open(name+".tmp","w");if(!f)return false;bool good=f.write(data,size)==size;f.close();return good&&LittleFS.rename(name+".tmp",name);}
-void reveal(unsigned mode){viewMode=mode;displayOn=true;overlay="";dirty=true;screen.invalidate();}
+void reveal(unsigned mode){layoutPreviewUntil=0;viewMode=mode;displayOn=true;overlay="";dirty=true;screen.invalidate();}
 void showInfo(const String& message){arcade.pause();displayOn=true;overlay=message;overlayUntil=millis()+15000;scrollOffset=0;dirty=true;}
 void touchAction(unsigned action){
  if(action==azi::TouchControls::Hold){brightnessHeld=true;lastBrightness=millis();brightnessUp=matrixBrightness<20;return;}
@@ -49,13 +50,14 @@ void touchAction(unsigned action){
  else if(action==2){arcade.stop();reveal((viewMode+1)%3);sound.play(azi::soundDouble,millis(),2);lastAutoView=millis();}
  else if(action==3){arcade.stop();autoViews=!autoViews;displayOn=true;dirty=true;lastAutoView=millis();sound.play(azi::soundTriple,millis(),2);}
  else if(action==4)showInfo(WiFi.softAPIP().toString());
- else if(action==5){showInfo("AziBox 0.5.2");sound.play(azi::melody(os_random()%azi::melodyCount),millis(),2);}
+ else if(action==5){showInfo("AziBox 0.5.4");sound.play(azi::melody(os_random()%azi::melodyCount),millis(),2);}
 }
 void gameState(){
  String b="{\"game\":\""+String(azi::Arcade::name(arcade.kind))+"\",\"side\":8,\"active\":"+(arcade.active?"true":"false")+",\"paused\":"+(arcade.paused?"true":"false")+",\"over\":"+(arcade.over?"true":"false")+",\"won\":"+(arcade.won?"true":"false")+",\"score\":"+arcade.score+",\"level\":"+arcade.level+",\"lives\":"+arcade.lives+"}";server.send(200,"application/json",b);
 }
 void showDisplay(){
  if(pairingWindow.pending){if(millis()-lastRender>=80){lastRender=millis();screen.connectionStatus();}return;}
+ if(layoutPreviewUntil){if(int32_t(millis()-layoutPreviewUntil)>=0){layoutPreviewUntil=0;dirty=true;}else{if(millis()-lastRender>=80){lastRender=millis();screen.calibration();}return;}}
  if(!displayOn){if(dirty){screen.light(0,0,0);dirty=false;}return;}
  if(overlay.length()){
   if(int32_t(millis()-overlayUntil)>=0){overlay="";scrollOffset=0;dirty=true;}
@@ -77,16 +79,17 @@ void setup(){
  f=LittleFS.open("/text","r");if(f){text=f.readString();f.close();}
  f=LittleFS.open("/m8playback","r");if(f){String a=f.readStringUntil(',');String b=f.readString();unsigned n,ms;if(azi::number(a.c_str(),1,8,n)&&azi::number(b.c_str(),100,2000,ms)){bool valid=true;for(unsigned i=0;i<n;i++)if(!loaded[i])valid=false;if(valid){count=n;intervalMs=ms;playing=true;}}f.close();}
  WiFi.persistent(false);WiFi.mode(WIFI_AP);if(!WiFi.softAP(ssid.c_str(),wifiPassword,1,false,2))return;
- dns.start(53,"*",IPAddress(192,168,4,1));screen.begin();f=LittleFS.open("/m8layout","r");if(f){unsigned r,z;String a=f.readStringUntil(','),b=f.readString();if(azi::number(a.c_str(),0,3,r)&&azi::number(b.c_str(),0,1,z)){screen.rotation=r;screen.serpentine=z;}f.close();}Serial.println("\nAziBox 0.5.2");printPairing();server.collectHeaders("X-AziBox-Key","X-AziBox-Client","Cookie","Origin");
+ dns.start(53,"*",IPAddress(192,168,4,1));screen.begin();f=LittleFS.open("/m8layout","r");if(f){unsigned r,z,m=0;String a=f.readStringUntil(','),b=f.readStringUntil(','),c=f.readString();if(azi::number(a.c_str(),0,3,r)&&azi::number(b.c_str(),0,1,z)&&(c.length()==0||azi::number(c.c_str(),0,1,m))){screen.rotation=r;screen.serpentine=z;screen.mirrorX=m;}f.close();}Serial.println("\nAziBox 0.5.4");printPairing();server.collectHeaders("X-AziBox-Key","X-AziBox-Client","Cookie","Origin");
  for(unsigned i=0;i<sizeof(webAssets)/sizeof(webAssets[0]);i++){const WebAsset* asset=&webAssets[i];server.on(asset->path,HTTP_GET,[asset]{serveWeb(*asset);});}
  server.on("/v1/browser",HTTP_POST,[]{if(!authorized())return;webHeaders();server.sendHeader("Set-Cookie","azibox="+secret+"; Path=/; HttpOnly; SameSite=Strict; Max-Age=31536000");ok();});
  server.on("/v1/state",HTTP_GET,[]{if(!authorized())return;claimController();
  const char* display="ws2812b";
- String body="{\"api\":1,\"id\":\""+id+"\",\"firmware\":\"0.5.2\",\"display\":\""+display+"\",\"frameSide\":8,\"games\":[\"snake\",\"tetris\",\"arkanoid\",\"air\",\"tanks\",\"runner\"],\"led\":"+(led?"true":"false")+",\"playing\":"+(playing?"true":"false")+",\"current\":"+current+",\"count\":"+count+",\"interval\":"+intervalMs+",\"heap\":"+ESP.getFreeHeap()+",\"rotation\":"+screen.rotation+",\"zigzag\":"+(screen.serpentine?"true":"false")+"}";server.send(200,"application/json",body);});
+ String body="{\"api\":1,\"id\":\""+id+"\",\"firmware\":\"0.5.4\",\"display\":\""+display+"\",\"frameSide\":8,\"games\":[\"snake\",\"tetris\",\"arkanoid\",\"air\",\"tanks\",\"runner\"],\"led\":"+(led?"true":"false")+",\"playing\":"+(playing?"true":"false")+",\"current\":"+current+",\"count\":"+count+",\"interval\":"+intervalMs+",\"heap\":"+ESP.getFreeHeap()+",\"rotation\":"+screen.rotation+",\"zigzag\":"+(screen.serpentine?"true":"false")+",\"mirrorX\":"+(screen.mirrorX?"true":"false")+"}";server.send(200,"application/json",body);});
  server.on("/v1/info",HTTP_GET,[]{if(!webOrigin()){error(403,"invalid_origin");return;}server.send(200,"application/json","{\"id\":\""+id+"\",\"ssid\":\""+ssid+"\",\"side\":8}");});
  server.on("/v1/pair/start",HTTP_POST,[]{if(!webOrigin()){error(403,"invalid_origin");return;}webHeaders();if(!pairingWindow.start((os_random()%2000000000u)+1,millis(),digitalRead(D6)==HIGH)){error(409,"pairing_busy");return;}arcade.pause();server.send(200,"application/json","{\"nonce\":"+String(pairingWindow.nonce)+"}");});
  server.on("/v1/pair/status",HTTP_GET,[]{if(!webOrigin()){error(403,"invalid_origin");return;}webHeaders();unsigned token;if(!argNumber("nonce",1,2000000000,token))return;if(!pairingWindow.matches(token,millis())){error(410,"pairing_expired");return;}if(!pairingWindow.confirmed){server.send(200,"application/json","{\"waiting\":true}");return;}webHeaders();server.sendHeader("Set-Cookie","azibox="+secret+"; Path=/; HttpOnly; SameSite=Strict; Max-Age=31536000");server.send(200,"application/json",pairing());});
- server.on("/v1/layout",HTTP_POST,[]{if(!authorized())return;unsigned r,z;if(!argNumber("rotation",0,3,r)||!argNumber("zigzag",0,1,z))return;String cfg=String(r)+","+z;if(!atomicFile("/m8layout",reinterpret_cast<const uint8_t*>(cfg.c_str()),cfg.length())){error(500,"storage_failed");return;}screen.rotation=r;screen.serpentine=z;dirty=true;ok();});
+ server.on("/v1/layout/test",HTTP_POST,[]{if(!authorized())return;arcade.pause();layoutPreviewUntil=millis()+30000;ok();});
+ server.on("/v1/layout",HTTP_POST,[]{if(!authorized())return;unsigned r,z,m=screen.mirrorX;if(!argNumber("rotation",0,3,r)||!argNumber("zigzag",0,1,z)||(server.hasArg("mirror")&&!argNumber("mirror",0,1,m)))return;String cfg=String(r)+","+z+","+m;if(!atomicFile("/m8layout",reinterpret_cast<const uint8_t*>(cfg.c_str()),cfg.length())){error(500,"storage_failed");return;}screen.rotation=r;screen.serpentine=z;screen.mirrorX=m;dirty=true;ok();});
  server.on("/v1/led",HTTP_POST,[]{if(!authorized())return;unsigned v;if(!argNumber("on",0,1,v))return;led=v;digitalWrite(LED_BUILTIN,led?LOW:HIGH);ok();});
  server.on("/v1/light",HTTP_POST,[]{if(!authorized())return;unsigned r,g,b;if(!argNumber("r",0,255,r)||!argNumber("g",0,255,g)||!argNumber("b",0,255,b))return;lightR=r;lightG=g;lightB=b;arcade.stop();playing=false;reveal(2);sound.play(azi::soundDouble,millis(),2);ok();});
  server.on("/v1/text",HTTP_POST,[]{if(!authorized())return;String value=server.arg("plain");if(value.length()>160){error(413,"text_too_long");return;}if(!atomicFile("/text",reinterpret_cast<const uint8_t*>(value.c_str()),value.length())){error(500,"storage_failed");return;}text=value;scrollOffset=0;arcade.stop();playing=false;reveal(1);sound.play(azi::soundDouble,millis(),2);ok();});
@@ -123,7 +126,7 @@ void loop(){
   if(brightnessHeld&&touch.stable){if(millis()-lastBrightness>=80){lastBrightness=millis();if(brightnessUp&&matrixBrightness<32)matrixBrightness++;else if(!brightnessUp&&matrixBrightness>2)matrixBrightness--;if(matrixBrightness==32)brightnessUp=false;if(matrixBrightness==2)brightnessUp=true;screen.brightness(matrixBrightness);dirty=true;}}
   else if(brightnessHeld){brightnessHeld=false;String value=String(matrixBrightness);if(!atomicFile("/m8brightness",reinterpret_cast<const uint8_t*>(value.c_str()),value.length()))Serial.println("Brightness storage failed");}
  }
- if(autoViews&&!arcade.active&&displayOn&&!pairingWindow.pending&&overlay.length()==0&&millis()-lastAutoView>=10000){lastAutoView=millis();unsigned next=(viewMode+1)%3;if(next==1&&text.length()==0)next=2;reveal(next);}
+ if(autoViews&&!layoutPreviewUntil&&!arcade.active&&displayOn&&!pairingWindow.pending&&overlay.length()==0&&millis()-lastAutoView>=10000){lastAutoView=millis();unsigned next=(viewMode+1)%3;if(next==1&&text.length()==0)next=2;reveal(next);}
  sound.tick(millis(),[](unsigned hz){if(hz)tone(D7,hz);else noTone(D7);});
  showDisplay();delay(1);
 }

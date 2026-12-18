@@ -4,7 +4,7 @@
 namespace azi {
 struct Arcade {
  enum Kind {SnakeGame,Tetris,Arkanoid,Air,Tanks,Runner};
- Kind kind=SnakeGame;bool active=false,paused=true,over=false,won=false;bool normalizedRotation=true;
+ Kind kind=SnakeGame;bool active=false,paused=true,over=false,won=false;bool normalizedRotation=true,centeredRotation=true;
  unsigned score=0,level=1,lives=3;uint32_t lastInput=0,lastTick=0,seed=1;unsigned speed=350;
  uint8_t world[64]={},shots[64]={},body[64]={};unsigned length=3;int x=3,y=6,dx=1,dy=-1,enemy=3,enemyY=0,dir=0,nextDir=1,ballX=3,ballY=5;unsigned piece=0,rotation=0,ticks=0;
  static const char* name(Kind k){const char* n[]={"snake","tetris","arkanoid","air","tanks","runner"};return n[k];}
@@ -15,10 +15,17 @@ struct Arcade {
  void pause(){paused=true;}void resume(uint32_t now){if(active&&!over){paused=false;lastInput=lastTick=now;}}
  void stop(){active=false;paused=true;}
  void apple(){unsigned free[64],n=0;for(unsigned i=0;i<64;i++){bool used=false;for(unsigned j=0;j<length;j++)if(body[j]==i)used=true;if(!used)free[n++]=i;}if(n)world[free[random(n)]]=3;else finish(true);}
- uint16_t mask()const{const uint16_t p[]={0x000f,0x0033,0x0072,0x0036,0x0063,0x0071,0x0074};uint16_t m=p[piece];for(unsigned r=0;r<rotation;r++){uint16_t t=0;for(int j=0;j<4;j++)for(int i=0;i<4;i++)if(m&(1<<(j*4+i)))t|=1<<(i*4+3-j);m=t;}// Anchor rotations at the occupied top-left corner: a 4x4 rotation must not waste the small 8x8 field.
- if(normalizedRotation){while(m&&!(m&0x000f))m>>=4;
- while(m&&!(m&0x1111))m>>=1;}
- return m;}
+ uint16_t mask()const{
+  const uint16_t shapes[]={0x000f,0x0033,0x0072,0x0036,0x0063,0x0071,0x0074};
+  uint16_t m=shapes[piece];
+  // New games rotate around a fixed centre: 3x3 for J/L/S/T/Z and 4x4 for I.
+  // O stays in exactly the same four cells. Old saves retain their old geometry.
+  if(centeredRotation){if(piece==1)return 0x0066;if(piece==0)m=0x00f0;}
+  const int side=centeredRotation&&piece!=0?3:4;
+  for(unsigned r=0;r<rotation;r++){uint16_t t=0;for(int j=0;j<side;j++)for(int i=0;i<side;i++)if(m&(1<<(j*4+i)))t|=1<<(i*4+side-1-j);m=t;}
+  if(normalizedRotation&&!centeredRotation){while(m&&!(m&0x000f))m>>=4;while(m&&!(m&0x1111))m>>=1;}
+  return m;
+ }
  bool fits(int a,int b)const{if(a<0||b<0)return false;auto m=mask();for(int j=0;j<4;j++)for(int i=0;i<4;i++)if(m&(1<<(j*4+i))){if(!inside(a+i,b+j)||world[(b+j)*8+a+i])return false;}return true;}
  void spawn(){x=2;y=0;piece=random(7);rotation=0;if(!fits(x,y))finish();}
  void start(Kind k,uint32_t s,uint32_t now,unsigned ms=350){*this=Arcade();kind=k;seed=s;speed=ms;active=true;paused=false;lastInput=lastTick=now;
@@ -32,7 +39,7 @@ struct Arcade {
  void input(unsigned d){if(!active||paused||over||d>5)return;
  if(kind==SnakeGame){if(d<4&&d!=(unsigned(dir)+2)%4)nextDir=d;return;}
  if(kind==Tetris){if(d==0||d==4){unsigned old=rotation;int oldX=x;rotation=(rotation+1)%4;
- const int offsets[]={0,-1,1,-2,2,-3,3};bool rotated=false;
+ const int offsets[]={0,-1,1,-2,2};bool rotated=false;
  for(int offset:offsets)if(fits(oldX+offset,y)){x=oldX+offset;rotated=true;break;}
  if(!rotated){rotation=old;x=oldX;}}else if(d==1||d==3){int nx=x+(d==1?1:-1);if(fits(nx,y))x=nx;}else if(d==5){while(fits(x,y+1))y++;tetrisStep();lastTick=lastInput;}else if(d==2&&fits(x,y+1))y++;return;}
  if(kind==Arkanoid){if(d==1&&x<5)x++;if(d==3&&x>0)x--;return;}
@@ -55,9 +62,9 @@ struct Arcade {
  void tick(uint32_t now){if(!active||over||paused)return;if(uint32_t(now-lastInput)>2500){pause();return;}unsigned step=stepMs();if(uint32_t(now-lastTick)<step)return;lastTick=now;ticks++;switch(kind){case SnakeGame:snakeStep();break;case Tetris:tetrisStep();break;case Arkanoid:arkanoidStep();break;case Air:case Tanks:combatStep();break;case Runner:runnerStep();break;}level=1+score/100;}
  void render(uint8_t* out)const{memcpy(out,world,64);if(!active)return;if(kind==SnakeGame){for(unsigned i=0;i<length;i++)out[body[i]]=i?2:5;}else if(kind==Tetris){auto m=mask();for(int j=0;j<4;j++)for(int i=0;i<4;i++)if((m&(1<<(j*4+i)))&&inside(x+i,y+j))out[(y+j)*8+x+i]=2+piece%6;}else if(kind==Arkanoid){for(int i=0;i<3;i++)out[56+x+i]=2;out[ballY*8+ballX]=5;}else{out[y*8+x]=2;out[enemyY*8+enemy]=3;for(int i=0;i<64;i++)if(shots[i]&&kind!=Runner)out[i]=5;}}
  unsigned save(uint8_t* out,unsigned cap)const{if(cap<300||!active)return 0;memset(out,0,300);out[0]='A';out[1]='8';out[2]=1;out[3]=kind;out[4]=over;out[5]=won;out[6]=lives;out[7]=length;
- unsigned values[]={score,level,seed,speed,(unsigned)x,(unsigned)y,(unsigned)(dx+1),(unsigned)(dy+1),(unsigned)enemy,(unsigned)enemyY,(unsigned)dir,(unsigned)ballX,(unsigned)ballY,piece,rotation,ticks};for(unsigned i=0;i<16;i++)for(unsigned b=0;b<4;b++)out[8+i*4+b]=values[i]>>(b*8);memcpy(out+72,world,64);memcpy(out+136,shots,64);memcpy(out+200,body,64);out[264]=nextDir;out[265]=normalizedRotation?1:0;uint32_t hash=2166136261u;for(unsigned i=0;i<296;i++)hash=(hash^out[i])*16777619u;for(unsigned b=0;b<4;b++)out[296+b]=hash>>(b*8);return 300;}
- bool load(const uint8_t* in,unsigned n,uint32_t now){if(n!=300||in[0]!='A'||in[1]!='8'||in[2]!=1||in[3]>5||in[4]>1||in[5]>1||in[6]>3||in[7]<3||in[7]>64||in[264]>3||in[265]>1)return false;uint32_t hash=2166136261u,expected=0;for(unsigned i=0;i<296;i++)hash=(hash^in[i])*16777619u;for(unsigned b=0;b<4;b++)expected|=uint32_t(in[296+b])<<(b*8);if(hash!=expected)return false;
+ unsigned values[]={score,level,seed,speed,(unsigned)x,(unsigned)y,(unsigned)(dx+1),(unsigned)(dy+1),(unsigned)enemy,(unsigned)enemyY,(unsigned)dir,(unsigned)ballX,(unsigned)ballY,piece,rotation,ticks};for(unsigned i=0;i<16;i++)for(unsigned b=0;b<4;b++)out[8+i*4+b]=values[i]>>(b*8);memcpy(out+72,world,64);memcpy(out+136,shots,64);memcpy(out+200,body,64);out[264]=nextDir;out[265]=centeredRotation?2:(normalizedRotation?1:0);uint32_t hash=2166136261u;for(unsigned i=0;i<296;i++)hash=(hash^out[i])*16777619u;for(unsigned b=0;b<4;b++)out[296+b]=hash>>(b*8);return 300;}
+ bool load(const uint8_t* in,unsigned n,uint32_t now){if(n!=300||in[0]!='A'||in[1]!='8'||in[2]!=1||in[3]>5||in[4]>1||in[5]>1||in[6]>3||in[7]<3||in[7]>64||in[264]>3||in[265]>2)return false;uint32_t hash=2166136261u,expected=0;for(unsigned i=0;i<296;i++)hash=(hash^in[i])*16777619u;for(unsigned b=0;b<4;b++)expected|=uint32_t(in[296+b])<<(b*8);if(hash!=expected)return false;
  uint32_t v[16]={};for(unsigned i=0;i<16;i++)for(unsigned b=0;b<4;b++)v[i]|=uint32_t(in[8+i*4+b])<<(b*8);if(v[0]>10000000||v[1]>100001||v[3]<200||v[3]>800||v[4]>7||v[5]>7||v[6]>2||v[7]>2||v[8]>7||v[9]>7||v[10]>3||v[11]>7||v[12]>7||v[13]>6||v[14]>3)return false;for(unsigned i=0;i<64;i++)if(in[72+i]>10||in[136+i]>12||in[200+i]>63)return false;
- Arcade a;a.kind=Kind(in[3]);a.over=in[4];a.won=in[5];a.lives=in[6];a.length=in[7];a.score=v[0];a.level=v[1];a.seed=v[2];a.speed=v[3];a.x=v[4];a.y=v[5];a.dx=int(v[6])-1;a.dy=int(v[7])-1;a.enemy=v[8];a.enemyY=v[9];a.dir=v[10];a.ballX=v[11];a.ballY=v[12];a.piece=v[13];a.rotation=v[14];a.ticks=v[15];a.nextDir=in[264];a.normalizedRotation=in[265]!=0;memcpy(a.world,in+72,64);memcpy(a.shots,in+136,64);memcpy(a.body,in+200,64);if(a.kind==Arkanoid&&a.x>5)return false;if(a.kind==Tetris&&!a.over&&!a.fits(a.x,a.y))return false;a.active=true;a.paused=true;a.lastTick=a.lastInput=now;*this=a;return true;}
+ Arcade a;a.kind=Kind(in[3]);a.over=in[4];a.won=in[5];a.lives=in[6];a.length=in[7];a.score=v[0];a.level=v[1];a.seed=v[2];a.speed=v[3];a.x=v[4];a.y=v[5];a.dx=int(v[6])-1;a.dy=int(v[7])-1;a.enemy=v[8];a.enemyY=v[9];a.dir=v[10];a.ballX=v[11];a.ballY=v[12];a.piece=v[13];a.rotation=v[14];a.ticks=v[15];a.nextDir=in[264];a.normalizedRotation=in[265]!=0;a.centeredRotation=in[265]==2;memcpy(a.world,in+72,64);memcpy(a.shots,in+136,64);memcpy(a.body,in+200,64);if(a.kind==Arkanoid&&a.x>5)return false;if(a.kind==Tetris&&!a.over&&!a.fits(a.x,a.y))return false;a.active=true;a.paused=true;a.lastTick=a.lastInput=now;*this=a;return true;}
 };
 }

@@ -15,6 +15,13 @@ g++ -std=c++11 -Wall -Wextra -Wno-misleading-indentation -fsanitize=undefined te
 /tmp/azibox-arcade-test
 g++ -std=c++11 -Wall -Wextra -Werror -Wno-misleading-indentation -fsanitize=undefined tests/tetris_test.cpp -o /tmp/azibox-tetris-test
 /tmp/azibox-tetris-test
+g++ -std=c++11 -Wall -Wextra -Werror -Wno-misleading-indentation -fsanitize=undefined -Itests/display_stubs tests/display_test.cpp -o /tmp/azibox-display-test
+/tmp/azibox-display-test
+g++ -std=c++11 -Wall -Wextra -Werror -Wno-misleading-indentation -fsanitize=undefined -Itests/display_stubs tests/direction_test.cpp -o /tmp/azibox-direction-test
+/tmp/azibox-direction-test
+node tests/game_controls.test.mjs
 node tests/library.test.mjs
 node tests/protocol.test.mjs
 npm --prefix mobile run check
+node tools/check_mobile_dependencies.cjs
+AZIBOX_TEST_QUEUED_ROTATIONS=1 AZIBOX_TEST_DISCONNECT_HOLD=1 node tests/android_controls.test.cjs

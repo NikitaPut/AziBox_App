@@ -9,6 +9,8 @@ if [[ ! -x "$sdk_root/platform-tools/adb" ]]; then
   exit 1
 fi
 mkdir -p "$build_root" "$project_root/releases"
+app_version="$(node -e 'process.stdout.write(require(process.argv[1]).expo.version)' "$project_root/mobile/app.json")"
+apk_path="$project_root/releases/AziBox-$app_version-matrix8.apk"
 # Build in an ASCII path: native CMake tools can fail on spaces in the source path.
 python - "$project_root/mobile" "$build_root" <<'PY'
 import shutil,sys
@@ -22,6 +24,8 @@ def ignored(folder,names):
 # Resource filenames can change (for example launcher WEBP to PNG).
 # Mirror this source tree so obsolete resources do not survive incremental copies.
 shutil.rmtree(Path(sys.argv[2])/'android/app/src/main/res',ignore_errors=True)
+# Deleted or upgraded dependencies must not survive the build mirror.
+shutil.rmtree(Path(sys.argv[2])/'node_modules',ignore_errors=True)
 shutil.copytree(source,sys.argv[2],dirs_exist_ok=True,ignore=ignored)
 PY
 export ANDROID_HOME="$sdk_root"
@@ -40,5 +44,5 @@ if [[ ! -f app/debug.keystore ]]; then
     -dname 'CN=Android Debug,O=Android,C=US' -keyalg RSA -keysize 2048 -validity 10000
 fi
 ./gradlew assembleRelease --no-daemon --max-workers=2 -PreactNativeArchitectures="${AZIBOX_ANDROID_ABIS:-armeabi-v7a,arm64-v8a,x86_64}"
-cp app/build/outputs/apk/release/app-release.apk "$project_root/releases/AziBox-0.5.1-matrix8.apk"
-"$sdk_root/build-tools/36.0.0/apksigner" verify --verbose "$project_root/releases/AziBox-0.5.1-matrix8.apk"
+cp app/build/outputs/apk/release/app-release.apk "$apk_path"
+"$sdk_root/build-tools/36.0.0/apksigner" verify --verbose "$apk_path"

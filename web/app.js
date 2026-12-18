@@ -30,7 +30,7 @@ function api(path,body,key){
 async function connect(){if(connecting)return;connecting=true;try{
  if(suppliedKey){await api('browser','',suppliedKey);suppliedKey='';}
  const state=await api('state?client=web&claim=1');if(state.api!==1||state.frameSide!==8)throw new Error('Обновите прошивку AziBox для браузерного управления.');
- $('rotation').value=String(state.rotation??0);$('zigzag').value=state.zigzag===false?'0':'1';online(true);$('pairHint').hidden=true;$('pairBox').hidden=true;lastHeartbeat=Date.now();message('Можно рисовать, писать и играть.');
+ $('rotation').value=String(state.rotation??0);$('mirror').value=state.mirrorX?'1':'0';$('zigzag').value=state.zigzag===false?'0':'1';online(true);$('pairHint').hidden=true;$('pairBox').hidden=true;lastHeartbeat=Date.now();message('Можно рисовать, писать и играть.');
  }catch(e){online(false);message(e.message);}finally{connecting=false;}}
 $('reconnect').onclick=()=>void connect();
 function draw(canvas,pixels,grid=false){const ctx=canvas.getContext('2d'),cell=canvas.width/SIDE;for(let i=0;i<pixels.length;i++){ctx.fillStyle=pixels[i];ctx.fillRect(i%SIDE*cell,Math.floor(i/SIDE)*cell,cell,cell);}if(grid){ctx.strokeStyle='#666';ctx.lineWidth=.4;ctx.beginPath();for(let i=0;i<=SIDE;i++){ctx.moveTo(i*cell,0);ctx.lineTo(i*cell,canvas.height);ctx.moveTo(0,i*cell);ctx.lineTo(canvas.width,i*cell);}ctx.stroke();}}
@@ -77,7 +77,7 @@ $('gameName').onchange=()=>{gameHelp();if(connected&&game?.active)void run(()=>g
 function input(dir){if(!connected||tab!=='games'||!game?.active||game.paused||game.over||game.game!==$('gameName').value)return;void run(()=>gameCommand('input&dir='+dir));}
 let held=null;
 function stopHold(){if(held){clearInterval(held);held=null;}}
-for(const b of document.querySelectorAll('[data-dir]')){b.onpointerdown=e=>{e.preventDefault();stopHold();input(b.dataset.dir);if(game?.game!=='snake')held=setInterval(()=>input(b.dataset.dir),130);b.setPointerCapture(e.pointerId);};for(const evt of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(evt,stopHold);b.onclick=e=>{if(e.detail===0)input(b.dataset.dir);};}
+for(const b of document.querySelectorAll('[data-dir]')){b.onpointerdown=e=>{e.preventDefault();stopHold();input(b.dataset.dir);if(game?.game!=='snake'&&!(game?.game==='tetris'&&(b.dataset.dir==='0'||b.dataset.dir==='4')))held=setInterval(()=>input(b.dataset.dir),130);b.setPointerCapture(e.pointerId);};for(const evt of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(evt,stopHold);b.onclick=e=>{if(e.detail===0)input(b.dataset.dir);};}
 document.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)||e.repeat||tab!=='games')return;const d={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,' ':4,x:5,X:5}[e.key];if(d!==undefined){e.preventDefault();input(d);}});
 function saveKey(){return 'azibox.game.matrix8.'+$('gameName').value;}
 function validateSave(p){if(!p||p.v!==1||!Object.prototype.hasOwnProperty.call(gameNames,p.game)||!/^([0-9a-f]{2}){1,2600}$/.test(p.data))throw new Error('Неверный файл сохранения');return p;}
@@ -88,7 +88,7 @@ $('exportGame').onclick=()=>void run(async()=>{const raw=localStorage.getItem(sa
 $('importGames').onchange=()=>void run(async()=>{try{const p=validateSave(await readFile($('importGames')));localStorage.setItem('azibox.game.matrix8.'+p.game,JSON.stringify(p));message('Сохранение игры импортировано');}finally{$('importGames').value='';}});
 $('sendText').onclick=()=>void run(async()=>{await api('text',textBody($('textValue').value));message('Сообщение сохранено в боксе');});
 $('sendLight').onclick=()=>void run(async()=>{const c=$('lightColor').value,v=Number($('brightness').value)/100,[r,g,b]=[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*v));await api(`light?r=${r}&g=${g}&b=${b}`,'');message('Цвет применён');});
-$('layout').onclick=()=>void run(async()=>{await api(`layout?rotation=${$('rotation').value}&zigzag=${$('zigzag').value}`,'');message('Положение матрицы сохранено');});
+$('layout').onclick=()=>void run(async()=>{await api(`layout?rotation=${$('rotation').value}&zigzag=${$('zigzag').value}&mirror=${$('mirror').value}`,'');message('Положение матрицы сохранено');});
 $('pairBox').onclick=()=>void run(async()=>{
  $('pairBox').disabled=true;
  try{const {nonce}=await api('pair/start','');message('Матрица мигает синим. Коснись сенсора своего бокса. Если мигает чужой бокс — вернись в Wi-Fi и выбери другую сеть.');
@@ -104,3 +104,5 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();st
 setInterval(()=>{if(!connected||document.hidden||pending||working)return;if(tab==='games'){void api('game?action=ping','').then(acceptGame).catch(e=>message(e.message));}else if(Date.now()-lastHeartbeat>5000){lastHeartbeat=Date.now();void api('state?client=web').catch(e=>message(e.message));}},250);
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
 (async()=>{try{const raw=localStorage.getItem(LIBRARY_KEY);projects=decodeLibrary(raw);if(raw===null){projects=withStarters(projects);await writeLibrary(storage,projects);}libraryReady=true;renderLibrary();}catch{message('Не удалось открыть библиотеку. Сохранённые данные не изменены; скачивайте работы в файлы.');}editor();gameHelp();online(false);void connect();})();
+
+$('layoutTest').onclick=()=>void run(async()=>{await api('layout/test','');message('Проверка на 30 секунд: красная линия сверху, зелёная слева, стрелка вправо');});

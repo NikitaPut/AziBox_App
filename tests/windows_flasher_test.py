@@ -1,5 +1,6 @@
 """Flash workflow tests with a simulated USB transport; never open real ports."""
 import hashlib
+import zipfile
 from pathlib import Path
 import queue
 import sys
@@ -22,7 +23,15 @@ def fixture(folder):
     for item in list(manifest['firmware'].values()) + [manifest['esptool']]:
         dest = folder / item['file']
         dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes((ROOT / item['file']).read_bytes())
+        archive = ROOT.parent / 'releases' / ('AziBox-Windows-Flasher-' + manifest['package_version'] + '.zip')
+        if archive.is_file():
+            with zipfile.ZipFile(archive) as release:
+                payload = release.read('AziBox-Windows-Flasher/' + item['file'])
+        else:
+            payload = (ROOT / item['file']).read_bytes()
+        if hashlib.sha256(payload).hexdigest() != item['sha256']:
+            raise ValueError('Test dependency hash mismatch: ' + item['file'])
+        dest.write_bytes(payload)
     (folder / 'manifest.json').write_text(json.dumps(manifest))
     return folder
 

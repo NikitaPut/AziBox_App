@@ -20,7 +20,7 @@ int main(){
  s.tick(3000);assert(s.paused);s.resume(4000);assert(!s.paused);s.stop();assert(!s.active);
  azi::Arcade t;t.start(azi::Arcade::Tetris,42,0,350);memset(t.world+56,2,8);while(t.fits(t.x,t.y+1))t.y++;t.tetrisStep();assert(t.score>=100);
  // Old saved Tetris rotations keep their original occupied cells.
- azi::Arcade old;old.start(azi::Arcade::Tetris,1,0);old.normalizedRotation=false;old.piece=0;old.rotation=1;old.x=2;old.y=0;
+ azi::Arcade old;old.start(azi::Arcade::Tetris,1,0);old.normalizedRotation=false;old.centeredRotation=false;old.piece=0;old.rotation=1;old.x=2;old.y=0;
  uint8_t legacy[300],before[64],after[64];old.render(before);assert(old.save(legacy,300)==300&&legacy[265]==0);azi::Arcade legacyLoaded;assert(legacyLoaded.load(legacy,300,100));legacyLoaded.render(after);assert(!memcmp(before,after,64));
  // Snake wraps in all four directions; hitting its body still ends the game.
  for(unsigned d=0;d<4;d++){azi::Arcade g;g.start(azi::Arcade::SnakeGame,1,0);memset(g.world,0,64);g.dir=g.nextDir=d;
@@ -35,6 +35,9 @@ int main(){
  int bx=ball.ballX,by=ball.ballY;ball.lastInput=699;ball.tick(699);assert(ball.ballX==bx&&ball.ballY==by);ball.lastInput=700;ball.tick(700);assert(ball.ballX==bx+1&&ball.ballY==by-1);
  ball.lastInput=2000;unsigned ticks=ball.ticks;ball.tick(2000);assert(ball.ticks==ticks+1);ball.tick(2000);assert(ball.ticks==ticks+1);
  // Rotation near the right edge succeeds by shifting the piece back into the board.
- azi::Arcade turn;turn.start(azi::Arcade::Tetris,1,0);turn.piece=0;turn.rotation=1;turn.x=7;turn.y=0;assert(turn.fits(7,0));turn.input(4);assert(turn.rotation==2&&turn.x==4&&turn.fits(turn.x,turn.y));
+ azi::Arcade turn;turn.start(azi::Arcade::Tetris,1,0);turn.piece=0;turn.rotation=1;turn.x=5;turn.y=0;assert(turn.fits(5,0));turn.input(4);assert(turn.rotation==2&&turn.x==4&&turn.fits(turn.x,turn.y));
+ azi::Arcade vertical;vertical.start(azi::Arcade::SnakeGame,1,0);memset(vertical.world,0,64);vertical.dir=vertical.nextDir=0;
+ for(int step=0;step<24;step++){vertical.snakeStep();assert(!vertical.over);if(step>=2)for(unsigned j=1;j<vertical.length;j++){assert(vertical.body[j]%8==vertical.body[0]%8);assert((vertical.body[j]/8+7)%8==vertical.body[j-1]/8);}}
+ azi::Arcade square;square.start(azi::Arcade::Tetris,1,0);square.piece=1;for(unsigned r=0;r<4;r++){square.rotation=r;assert(square.mask()==0x0066);}
  puts("PASS: six 8x8 games, 60,000 steps, frame bounds, save round-trips and all-byte corruption, heartbeat, snake reversal, Tetris rows");
 }

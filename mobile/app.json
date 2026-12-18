@@ -2,7 +2,7 @@
   "expo": {
     "name": "AziBox",
     "slug": "azibox",
-    "version": "0.5.1",
+    "version": "0.5.4",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
@@ -36,7 +36,7 @@
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.CAMERA"
       ],
-      "versionCode": 16,
+      "versionCode": 19,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#10233B"
